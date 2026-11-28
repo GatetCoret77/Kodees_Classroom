@@ -7,6 +7,8 @@ COPY package.json package-lock.json ./
 COPY client/package.json client/
 RUN npm ci --workspace client --include-workspace-root=false
 COPY client/ client/
+# Imágenes compartidas que el cliente importa desde la raíz del proyecto (../assets)
+COPY assets/ assets/
 # Vite mete las VITE_* dentro del cliente al compilar: tienen que llegar aquí, no al arrancar.
 # Vienen del .env del servidor a través de docker-compose.yml (build.args). No son secretas.
 ARG VITE_AUTH0_DOMAIN="" VITE_AUTH0_CLIENT_ID="" VITE_AUTH0_AUDIENCE=""
