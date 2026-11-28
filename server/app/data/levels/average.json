@@ -1,10 +1,17 @@
 {
   "id": "average",
   "title": "La mitjana de les notes",
+  "files": [
+    {
+      "name": "main.py",
+      "content": "notes = [7, 5, 9, 6, 8]\n\ntotal = 0\nfor nota in notes:\n    total = nota\n\nmitjana = total / 4\nprint(\"La mitjana és:\", mitjana)\n"
+    }
+  ],
   "hints": [
     "Executa el programa i llegeix amb calma què surt per la terminal. Coincideix amb el que esperaves?",
     "Fixa't en com es calcula la mitjana: quins valors intervenen en la divisió?",
     "Prova de fer la mitjana a mà amb paper. Obtens el mateix número que el programa?",
     "Revisa què val cada variable després del bucle. Pots afegir un print() per comprovar-ho."
-  ]
+  ],
+  "expected_output": "La mitjana és: 7.0\n"
 }

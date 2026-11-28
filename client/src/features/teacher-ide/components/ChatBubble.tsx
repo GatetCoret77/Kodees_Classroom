@@ -15,6 +15,16 @@ export default function ChatBubble({ entry }: ChatBubbleProps) {
       {entry.changedFiles && entry.changedFiles.length > 0 && (
         <p className="text-xs text-ide-success">✓ Código actualizado: {entry.changedFiles.join(', ')}</p>
       )}
+      {entry.publishedHints && entry.publishedHints.length > 0 && (
+        <div className="border-t border-ide-border pt-2 text-xs">
+          <p className="mb-1 font-semibold text-ide-muted">Pistas que verán los alumnos:</p>
+          <ol className="list-decimal space-y-1 pl-4 text-ide-muted">
+            {entry.publishedHints.map((hint) => (
+              <li key={hint}>{hint}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       {entry.errors && entry.errors.length > 0 && (
         <ul className="space-y-1.5 border-t border-ide-border pt-2">
           {entry.errors.map((error, index) => (

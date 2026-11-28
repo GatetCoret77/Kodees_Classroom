@@ -6,7 +6,7 @@ export default function Home() {
   const [room, setRoom] = useState('')
   const [name, setName] = useState('')
 
-  const newRoom = () => nav(`/teacher?room=${Math.random().toString(36).slice(2, 6).toUpperCase()}`)
+  const newRoom = () => nav(`/teacher/ide?room=${Math.random().toString(36).slice(2, 6).toUpperCase()}`)
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-8 p-6">

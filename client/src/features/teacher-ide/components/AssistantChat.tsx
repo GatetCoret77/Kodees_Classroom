@@ -10,13 +10,13 @@ const SUGGESTIONS = [
 
 interface AssistantChatProps {
   assistant: TeacherAssistant
-  minimized: boolean
-  onToggleMinimized: () => void
+  room: string
+  hasCode: boolean
 }
 
-/** Chat del profesor con la IA: genera ejercicios con errores y le dice dónde están. */
-export default function AssistantChat({ assistant, minimized, onToggleMinimized }: AssistantChatProps) {
-  const { entries, waiting, send } = assistant
+/** Chat del profesor con la IA: genera ejercicios con errores, le dice dónde están y los envía. */
+export default function AssistantChat({ assistant, room, hasCode }: AssistantChatProps) {
+  const { entries, waiting, send, publishing, publish } = assistant
   const [draft, setDraft] = useState('')
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -31,35 +31,8 @@ export default function AssistantChat({ assistant, minimized, onToggleMinimized 
     void send(message)
   }
 
-  if (minimized) {
-    return (
-      <aside className="h-full bg-ide-panel">
-        <button
-          onClick={onToggleMinimized}
-          aria-label="Abrir el asistente"
-          title="Abrir el asistente"
-          className="flex h-full w-full items-start justify-center pt-3 text-xl hover:bg-ide-hover"
-        >
-          💬
-        </button>
-      </aside>
-    )
-  }
-
   return (
-    <aside className="flex h-full flex-col bg-ide-panel">
-      <header className="flex h-9 shrink-0 items-center justify-between border-b border-ide-border px-3 text-xs font-semibold uppercase tracking-wide text-ide-muted">
-        Asistente IA
-        <button
-          onClick={onToggleMinimized}
-          aria-label="Minimizar el asistente"
-          title="Minimizar"
-          className="flex h-6 w-6 items-center justify-center rounded text-base leading-none hover:bg-ide-hover hover:text-ide-text"
-        >
-          —
-        </button>
-      </header>
-
+    <div className="flex min-h-0 flex-1 flex-col">
       <ol ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
         {entries.length === 0 && (
           <li className="space-y-2">
@@ -83,7 +56,17 @@ export default function AssistantChat({ assistant, minimized, onToggleMinimized 
         {waiting && <li className="w-fit rounded-lg bg-ide-bg px-3 py-2 text-sm text-ide-muted">Pensando…</li>}
       </ol>
 
-      <div className="flex gap-2 border-t border-ide-border p-3">
+      <div className="border-t border-ide-border px-3 pt-3">
+        <button
+          onClick={() => void publish()}
+          disabled={!room || !hasCode || publishing || waiting}
+          className="w-full rounded-md border border-ide-success px-3 py-1.5 text-sm font-medium text-ide-success hover:bg-ide-success/10 disabled:opacity-40"
+        >
+          {publishing ? 'Preparando pistas y enviando…' : room ? 'Enviar a la clase' : 'Abre el IDE desde una sala para enviar'}
+        </button>
+      </div>
+
+      <div className="flex gap-2 p-3">
         <textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -105,6 +88,6 @@ export default function AssistantChat({ assistant, minimized, onToggleMinimized 
           Enviar
         </button>
       </div>
-    </aside>
+    </div>
   )
 }
