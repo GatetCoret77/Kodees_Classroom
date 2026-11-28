@@ -1,4 +1,4 @@
-import type { CodeFile } from '../useWorkspace'
+import type { CodeFile } from '../../types'
 import type { RunError, WorkerRequest, WorkerResponse } from './messages'
 
 export type RunStatus = 'ok' | 'error' | 'timeout' | 'stopped' | 'crash'

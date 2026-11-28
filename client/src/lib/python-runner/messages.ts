@@ -1,5 +1,5 @@
 // Protocolo de mensajes entre el hilo principal y el worker de Pyodide.
-import type { CodeFile } from '../useWorkspace'
+import type { CodeFile } from '../../types'
 
 export interface RunError {
   /** Traceback limpio (solo frames de los ficheros del alumno). */

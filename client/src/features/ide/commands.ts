@@ -1,4 +1,4 @@
-import type { CodeFile } from './useWorkspace'
+import type { CodeFile } from '../../types'
 
 export interface TerminalOutput {
   write: (text: string) => void

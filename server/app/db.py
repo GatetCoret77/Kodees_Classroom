@@ -29,6 +29,24 @@ conn.executescript(
         updated_at TEXT DEFAULT (datetime('now')),
         PRIMARY KEY (room, student, level_id)
     );
+
+    -- Ejercicios que el profesor envía a la clase. files y hints van en JSON.
+    CREATE TABLE IF NOT EXISTS exercises (
+        id TEXT PRIMARY KEY,
+        room TEXT NOT NULL,
+        title TEXT NOT NULL,
+        files TEXT NOT NULL,
+        hints TEXT NOT NULL,
+        expected_output TEXT,
+        created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    -- Alumnos que han entrado alguna vez en la sala (para la clasificación).
+    CREATE TABLE IF NOT EXISTS room_students (
+        room TEXT NOT NULL,
+        student TEXT NOT NULL,
+        PRIMARY KEY (room, student)
+    );
     """
 )
 conn.commit()

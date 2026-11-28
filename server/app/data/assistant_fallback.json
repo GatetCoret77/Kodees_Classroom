@@ -1,0 +1,21 @@
+{
+  "reply": "La IA no está configurada (falta OPENAI_API_KEY), así que te enseño un ejercicio de ejemplo con 2 errores.",
+  "files": [
+    {
+      "name": "main.py",
+      "content": "notes = [7, 5, 9, 6, 8]\n\ntotal = 0\nfor nota in notes:\n    total = nota\n\nmitjana = total / 4\nprint(\"La mitjana és:\", mitjana)\n"
+    }
+  ],
+  "errors": [
+    {
+      "file": "main.py",
+      "line": 5,
+      "message": "El acumulador se sobrescribe en cada vuelta: debería sumar la nota a total, no sustituirlo."
+    },
+    {
+      "file": "main.py",
+      "line": 7,
+      "message": "Divide entre 4 fijo, pero hay 5 notas: debería dividir entre len(notes)."
+    }
+  ]
+}

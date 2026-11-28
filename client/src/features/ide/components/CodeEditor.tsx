@@ -1,5 +1,6 @@
-import Editor, { type BeforeMount } from '@monaco-editor/react'
-import type { CodeFile } from '../useWorkspace'
+import Editor, { type BeforeMount, type Monaco } from '@monaco-editor/react'
+import { useCallback, useEffect, useRef } from 'react'
+import type { CodeError, CodeFile } from '../../../types'
 import FileIcon from './FileIcon'
 
 interface CodeEditorProps {
@@ -7,7 +8,10 @@ interface CodeEditorProps {
   activeFile: string
   onOpen: (name: string) => void
   onChange: (name: string, content: string) => void
+  errorMarkers: CodeError[]
 }
+
+const MARKER_OWNER = 'kodee-errors'
 
 const defineTheme: BeforeMount = (monaco) => {
   monaco.editor.defineTheme('kodee-dark', {
@@ -18,8 +22,16 @@ const defineTheme: BeforeMount = (monaco) => {
   })
 }
 
-export default function CodeEditor({ files, activeFile, onOpen, onChange }: CodeEditorProps) {
+export default function CodeEditor({ files, activeFile, onOpen, onChange, errorMarkers }: CodeEditorProps) {
   const current = files.find((file) => file.name === activeFile)
+  const monacoRef = useRef<Monaco | null>(null)
+
+  const applyMarkers = useCallback(() => {
+    if (monacoRef.current) setErrorMarkers(monacoRef.current, errorMarkers)
+  }, [errorMarkers])
+
+  // También al cambiar de fichero o de contenido: Monaco crea el modelo de cada fichero al abrirlo
+  useEffect(applyMarkers, [applyMarkers, activeFile, files])
 
   return (
     <div className="flex h-full flex-col bg-ide-bg">
@@ -45,6 +57,10 @@ export default function CodeEditor({ files, activeFile, onOpen, onChange }: Code
             theme="kodee-dark"
             value={current.content}
             beforeMount={defineTheme}
+            onMount={(_editor, monaco) => {
+              monacoRef.current = monaco
+              applyMarkers()
+            }}
             onChange={(value) => onChange(current.name, value ?? '')}
             options={{
               fontFamily: 'JetBrains Mono, monospace',
@@ -60,4 +76,23 @@ export default function CodeEditor({ files, activeFile, onOpen, onChange }: Code
       </div>
     </div>
   )
+}
+
+function setErrorMarkers(monaco: Monaco, errors: CodeError[]) {
+  for (const model of monaco.editor.getModels()) {
+    const markers = errors
+      .filter((error) => monaco.Uri.parse(error.file).toString() === model.uri.toString())
+      .map((error) => {
+        const line = Math.min(Math.max(error.line, 1), model.getLineCount())
+        return {
+          severity: monaco.MarkerSeverity.Error,
+          message: error.message,
+          startLineNumber: line,
+          startColumn: model.getLineFirstNonWhitespaceColumn(line) || 1,
+          endLineNumber: line,
+          endColumn: model.getLineMaxColumn(line),
+        }
+      })
+    monaco.editor.setModelMarkers(model, MARKER_OWNER, markers)
+  }
 }

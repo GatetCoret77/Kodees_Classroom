@@ -1,32 +1,56 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
-import TutorPanel from '../tutor/components/TutorPanel'
+import type { CodeError, CodeFile } from '../../types'
 import { type TerminalOutput, executeCommand } from './commands'
 import CodeEditor from './components/CodeEditor'
 import TerminalPanel from './components/TerminalPanel'
-import { pythonRunner } from './runner/pythonRunner'
-import { SAMPLE_FILES } from './sampleFiles'
+import { pythonRunner } from '../../lib/python-runner/pythonRunner'
 import type { TerminalShell } from './terminalShell'
-import { useWorkspace } from './useWorkspace'
+import type { Workspace } from './useWorkspace'
 
 const RED = '\x1b[38;2;247;84;100m'
 const GREY = '\x1b[38;2;140;143;150m'
+const GREEN = '\x1b[38;2;95;184;101m'
 const RESET = '\x1b[0m'
 
-interface StudentIdeProps {
-  levelId: string
+const NO_ERRORS: CodeError[] = []
+
+export interface FinishedRun {
+  files: CodeFile[]
+  stdout: string
+  failed: boolean
 }
 
-/** Vista del alumno: editor + terminal a la izquierda, panel de pistas a la derecha. */
-export default function StudentIde({ levelId }: StudentIdeProps) {
-  const workspace = useWorkspace(SAMPLE_FILES)
-  const shellRef = useRef<TerminalShell | null>(null)
-  const hintsPanelRef = usePanelRef()
-  const [hintsMinimized, setHintsMinimized] = useState(false)
+/** Mensaje que se escribe en la terminal después de ejecutar (p. ej. "¡resuelto!") */
+export interface RunFeedback {
+  text: string
+  tone: 'success' | 'info'
+}
 
-  const toggleHintsMinimized = () => {
-    if (hintsPanelRef.current?.isCollapsed()) hintsPanelRef.current.expand()
-    else hintsPanelRef.current?.collapse()
+export interface SidePanelControls {
+  minimized: boolean
+  onToggleMinimized: () => void
+}
+
+interface IdeProps {
+  workspace: Workspace
+  /** Errores a marcar en el editor (los usa el IDE del profesor) */
+  errorMarkers?: CodeError[]
+  /** Panel de la derecha: pistas para el alumno, chat con la IA para el profesor */
+  renderSidePanel: (controls: SidePanelControls) => ReactNode
+  /** Se llama al acabar cada ejecución; lo usa el alumno para corregir el ejercicio */
+  onRunFinished?: (run: FinishedRun) => Promise<RunFeedback | null>
+}
+
+/** IDE compartido: editor + terminal a la izquierda y un panel lateral minimizable a la derecha. */
+export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePanel, onRunFinished }: IdeProps) {
+  const shellRef = useRef<TerminalShell | null>(null)
+  const sidePanelRef = usePanelRef()
+  const [sidePanelMinimized, setSidePanelMinimized] = useState(false)
+
+  const toggleSidePanel = () => {
+    if (sidePanelRef.current?.isCollapsed()) sidePanelRef.current.expand()
+    else sidePanelRef.current?.collapse()
   }
 
   const out: TerminalOutput = useMemo(
@@ -40,10 +64,18 @@ export default function StudentIde({ levelId }: StudentIdeProps) {
 
   const runFile = async (fileName: string) => {
     if (!pythonRunner.isReady) out.info('Carregant Python...\n')
-    const outcome = await pythonRunner.run(workspace.files, fileName, { onStdout: out.write, onStderr: out.error })
+    let stdout = ''
+    const onStdout = (text: string) => {
+      stdout += text
+      out.write(text)
+    }
+    const outcome = await pythonRunner.run(workspace.files, fileName, { onStdout, onStderr: out.error })
     if (outcome.error) out.error(outcome.error.text)
     if (outcome.status === 'timeout') out.error('Aturat després de 10 segons (possible bucle infinit).\n')
     if (outcome.status === 'stopped') out.info('^C Execució aturada.\n')
+    if (outcome.status !== 'ok' && outcome.status !== 'error') return
+    const feedback = await onRunFinished?.({ files: workspace.files, stdout, failed: outcome.status === 'error' })
+    if (feedback) shellRef.current?.write(`${feedback.tone === 'success' ? GREEN : GREY}${feedback.text}${RESET}\n`)
   }
 
   const handleCommand = (line: string) =>
@@ -71,6 +103,7 @@ export default function StudentIde({ levelId }: StudentIdeProps) {
                 activeFile={workspace.activeFile}
                 onOpen={workspace.openFile}
                 onChange={workspace.updateFile}
+                errorMarkers={errorMarkers}
               />
             </Panel>
             <ResizeHandle orientation="horizontal" />
@@ -81,15 +114,15 @@ export default function StudentIde({ levelId }: StudentIdeProps) {
         </Panel>
         <ResizeHandle orientation="vertical" />
         <Panel
-          panelRef={hintsPanelRef}
+          panelRef={sidePanelRef}
           defaultSize="28"
           minSize="18"
           collapsible
           collapsedSize="64px"
           // También se minimiza arrastrando el separador, así que el estado se lee del panel
-          onResize={() => setHintsMinimized(hintsPanelRef.current?.isCollapsed() ?? false)}
+          onResize={() => setSidePanelMinimized(sidePanelRef.current?.isCollapsed() ?? false)}
         >
-          <TutorPanel levelId={levelId} minimized={hintsMinimized} onToggleMinimized={toggleHintsMinimized} />
+          {renderSidePanel({ minimized: sidePanelMinimized, onToggleMinimized: toggleSidePanel })}
         </Panel>
       </Group>
     </div>

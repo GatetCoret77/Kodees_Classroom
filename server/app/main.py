@@ -5,12 +5,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import db  # noqa: F401  (crea las tablas al arrancar)
 from .config import settings
 from .realtime import sio
-from .routers import faq, levels
+from .routers import faq, rooms, teacher_assistant
 
 app = FastAPI(title="Kodee Classroom")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-app.include_router(levels.router)
+app.include_router(rooms.router)
 app.include_router(faq.router)
+app.include_router(teacher_assistant.router)
 
 
 @app.get("/api/health")
