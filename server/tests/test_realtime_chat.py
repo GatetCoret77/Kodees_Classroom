@@ -20,7 +20,13 @@ class RoomChatHandlerTests(unittest.IsolatedAsyncioTestCase):
         )
         realtime.room_chat_messages["ABC123"] = [message]
         with (
-            patch.object(realtime.sio, "get_session", new_callable=AsyncMock, return_value={}),
+            # La sesión ya tiene la identidad guardada al conectar: unirse al chat no la puede borrar
+            patch.object(
+                realtime.sio,
+                "get_session",
+                new_callable=AsyncMock,
+                return_value={"teacher": "auth0|teacher-1"},
+            ),
             patch.object(realtime.sio, "save_session", new_callable=AsyncMock) as save_session,
             patch.object(realtime.sio, "enter_room", new_callable=AsyncMock) as enter_room,
             patch.object(realtime.sio, "emit", new_callable=AsyncMock) as emit,
@@ -30,9 +36,17 @@ class RoomChatHandlerTests(unittest.IsolatedAsyncioTestCase):
                 {"room": "ABC123", "name": "Aina", "role": "student"},
             )
 
-        save_session.assert_awaited_once_with(
-            "student-sid",
-            {"room": "ABC123", "chatRoom": "ABC123", "role": "student", "name": "Aina"},
+        sid, saved = save_session.await_args.args
+        self.assertEqual(sid, "student-sid")
+        self.assertEqual(
+            saved,
+            {
+                "teacher": "auth0|teacher-1",
+                "room": "ABC123",
+                "chatRoom": "ABC123",
+                "role": "student",
+                "name": "Aina",
+            },
         )
         enter_room.assert_awaited_once_with("student-sid", "chat:ABC123")
         emit.assert_awaited_once_with(

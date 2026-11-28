@@ -79,10 +79,10 @@ async def teacher_join(sid: str, data: dict) -> None:
         await sio.emit("room:denied", {"room": room, "reason": reason}, to=sid)
         return
     await sio.enter_room(sid, f"teacher:{room}")
-    await sio.save_session(
-        sid,
-        {"room": room, "chatRoom": room, "role": "teacher", "name": "Professor"},
-    )
+    # Se añade a la sesión sin reemplazarla: la identidad del profesor ("teacher") se guardó al
+    # conectar y la necesitan exercise:publish y session:end
+    async with sio.session(sid) as session:
+        session.update({"room": room, "chatRoom": room, "role": "teacher", "name": "Professor"})
     rooms.setdefault(room, {})
     await broadcast_room(room)
 
@@ -98,10 +98,8 @@ async def student_join(sid: str, data: dict) -> None:
         id=sid, name=name, levelId=exercise_id, status=status
     )
     await register_student(room, name)
-    await sio.save_session(
-        sid,
-        {"room": room, "chatRoom": room, "role": "student", "name": name},
-    )
+    async with sio.session(sid) as session:
+        session.update({"room": room, "chatRoom": room, "role": "student", "name": name})
     if room in leaderboard_revealed:
         await emit_leaderboard(room, to=sid)
     await broadcast_room(room)
@@ -115,15 +113,15 @@ async def room_chat_join(sid: str, data: dict) -> None:
     if previous_room and previous_room != payload.room:
         await sio.leave_room(sid, f"chat:{previous_room}")
 
-    await sio.save_session(
-        sid,
-        {
-            "room": payload.room,
-            "chatRoom": payload.room,
-            "role": payload.role,
-            "name": payload.name,
-        },
-    )
+    async with sio.session(sid) as session:
+        session.update(
+            {
+                "room": payload.room,
+                "chatRoom": payload.room,
+                "role": payload.role,
+                "name": payload.name,
+            }
+        )
     await sio.enter_room(sid, f"chat:{payload.room}")
     history = [message.model_dump() for message in room_chat_messages.get(payload.room, [])]
     await sio.emit("room-chat:history", {"messages": history}, to=sid)
