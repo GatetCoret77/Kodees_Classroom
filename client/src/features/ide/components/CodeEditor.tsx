@@ -37,20 +37,22 @@ export default function CodeEditor({ files, activeFile, onOpen, onChange, errorM
 
   return (
     <div className="flex h-full flex-col bg-ide-bg">
-      <div className="flex h-9 shrink-0 items-end border-b border-ide-border bg-ide-panel">
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-ide-border/70 bg-ide-panel px-3">
         {files.map((file) => (
           <button
             key={file.name}
             onClick={() => onOpen(file.name)}
-            className={`flex h-full items-center gap-2 border-r border-ide-border px-3 text-sm ${
-              file.name === activeFile ? 'border-b-2 border-b-ide-accent bg-ide-bg text-white' : 'text-ide-muted hover:bg-ide-hover'
+            className={`flex h-9 items-center gap-2 rounded-xl px-4 text-sm transition-colors ${
+              file.name === activeFile
+                ? 'bg-ide-hover text-ide-text shadow-sm ring-1 ring-ide-accent/30'
+                : 'text-ide-muted hover:bg-ide-hover/70 hover:text-ide-text'
             }`}
           >
             <FileIcon name={file.name} />
             {file.name}
           </button>
         ))}
-        {toolbar && <div className="ml-auto flex h-full items-center">{toolbar}</div>}
+        {toolbar && <div className="ml-auto flex h-full items-center pl-2">{toolbar}</div>}
       </div>
       <div className="min-h-0 flex-1">
         {current && (

@@ -8,7 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .db import close_database, open_database
 from .realtime import sio
-from .routers import faq, quizzes, rooms, teacher_assistant
+
+from .routers import faq, quizzes, rooms, teacher_assistant, stt
 from .spa import SinglePageApp, has_built_client
 
 @asynccontextmanager
@@ -25,6 +26,7 @@ app.include_router(rooms.router)
 app.include_router(quizzes.router)
 app.include_router(faq.router)
 app.include_router(teacher_assistant.router)
+app.include_router(stt.router)
 
 
 @app.get("/api/health")
