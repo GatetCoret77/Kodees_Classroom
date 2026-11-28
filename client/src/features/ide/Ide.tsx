@@ -139,7 +139,7 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
   }, [])
 
   return (
-    <div className="h-screen bg-ide-bg font-sans text-ide-text">
+    <div className="h-screen bg-[#17171c] p-3 font-sans text-ide-text">
       <Group orientation="horizontal" className="h-full">
         <Panel
           panelRef={leftPanelRef}
@@ -147,15 +147,16 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
           minSize="18"
           collapsible
           collapsedSize="56px"
+          className="min-w-0 overflow-hidden rounded-3xl border border-ide-border/80 bg-ide-panel shadow-[0_12px_30px_rgba(0,0,0,0.22)]"
           onResize={() => setLeftPanelMinimized(leftPanelRef.current?.isCollapsed() ?? false)}
         >
           {renderLeftPanel({ minimized: leftPanelMinimized, onToggleMinimized: toggleLeftPanel })}
         </Panel>
         <ResizeHandle orientation="vertical" />
-        <Panel defaultSize="50" minSize="35" className="relative">
+        <Panel defaultSize="50" minSize="35" className="relative min-w-0">
           {editorOverlay}
           <Group orientation="vertical" className="h-full">
-            <Panel defaultSize="65" minSize="20">
+            <Panel defaultSize="65" minSize="20" className="min-h-0 overflow-hidden rounded-3xl border border-ide-border/80 bg-ide-bg shadow-[0_12px_30px_rgba(0,0,0,0.22)]">
               <CodeEditor
                 files={workspace.files}
                 activeFile={workspace.activeFile}
@@ -171,7 +172,7 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
               />
             </Panel>
             <ResizeHandle orientation="horizontal" />
-            <Panel defaultSize="35" minSize="10">
+            <Panel defaultSize="35" minSize="10" className="min-h-0 overflow-hidden rounded-3xl border border-ide-border/80 bg-ide-bg shadow-[0_12px_30px_rgba(0,0,0,0.22)]">
               <TerminalPanel onCommand={handleCommand} onInterrupt={() => pythonRunner.stop()} onReady={handleTerminalReady} />
             </Panel>
           </Group>
@@ -183,6 +184,7 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
           minSize="18"
           collapsible
           collapsedSize="64px"
+          className="min-w-0 overflow-hidden rounded-3xl border border-ide-border/80 bg-ide-panel shadow-[0_12px_30px_rgba(0,0,0,0.22)]"
           // También se minimiza arrastrando el separador, así que el estado se lee del panel
           onResize={() => setSidePanelMinimized(sidePanelRef.current?.isCollapsed() ?? false)}
         >
@@ -194,6 +196,15 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
 }
 
 function ResizeHandle({ orientation }: { orientation: 'vertical' | 'horizontal' }) {
-  const size = orientation === 'vertical' ? 'w-1' : 'h-1'
-  return <Separator className={`${size} bg-ide-border transition-colors hover:bg-ide-accent data-[separator=active]:bg-ide-accent`} />
+  const isVertical = orientation === 'vertical'
+  const size = isVertical ? 'w-3' : 'h-3'
+  const gripSize = isVertical ? 'h-12 w-1' : 'h-1 w-12'
+  const cursor = isVertical ? 'cursor-col-resize' : 'cursor-row-resize'
+  return (
+    <Separator
+      className={`group flex ${size} ${cursor} shrink-0 items-center justify-center bg-transparent`}
+    >
+      <div className={`${gripSize} rounded-full bg-ide-border transition-colors group-hover:bg-ide-muted group-data-[separator=active]:bg-ide-accent`} />
+    </Separator>
+  )
 }

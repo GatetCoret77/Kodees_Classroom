@@ -12,7 +12,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[#100e14] text-[#f7f5fa]">
+    <main className="min-h-screen bg-[#17171c] text-ide-text">
       <HomeHeader onCreateRoom={createRoom} />
 
       <section className="mx-auto flex min-h-[calc(100vh-77px)] max-w-6xl items-center justify-center px-6 py-10">

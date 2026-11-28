@@ -41,5 +41,12 @@ function RequireAuth0Session({ children }: RequireTeacherProps) {
 }
 
 function AuthMessage({ text }: { text: string }) {
-  return <p className="flex min-h-screen items-center justify-center bg-ide-bg text-ide-text">{text}</p>
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#17171c] px-6 text-ide-text">
+      <div role="status" className="flex w-full max-w-md items-center gap-4 rounded-3xl border border-ide-border/80 bg-ide-panel p-6 shadow-[0_12px_30px_rgba(0,0,0,0.22)]">
+        <span className="size-3 shrink-0 animate-pulse rounded-full bg-ide-accent" aria-hidden="true" />
+        <p className="text-sm leading-6">{text}</p>
+      </div>
+    </main>
+  )
 }

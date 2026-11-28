@@ -8,14 +8,21 @@ interface SpeechBubbleProps {
 
 export default function SpeechBubble({ label, text, visibleText, latest }: SpeechBubbleProps) {
   return (
-    <li className={`relative mr-6 animate-pet-pop ${latest ? '' : 'opacity-60'}`}>
-      <div className="rounded-xl bg-ide-text px-3 py-2 text-sm leading-relaxed text-ide-bg shadow-lg">
-        {label && <span className="mb-0.5 block text-xs font-semibold text-ide-accent">{label}</span>}
-        <span aria-hidden="true">{visibleText}</span>
+    <li className={`relative mx-1 animate-pet-pop ${latest ? '' : 'opacity-75'}`}>
+      {latest && (
+        <div className="absolute -bottom-2 right-8 size-4 rotate-45 bg-[#302d3b]" />
+      )}
+      <div
+        className="relative rounded-3xl bg-[#302d3b] px-5 py-4 text-base leading-7 text-ide-text shadow-lg"
+      >
+        {label && (
+          <span className="mb-3 block text-xs font-bold tracking-wide text-[#c4b5fd]">
+            {label}
+          </span>
+        )}
+        <span aria-hidden="true" className="whitespace-pre-wrap break-words">{visibleText}</span>
         <span className="sr-only">{text}</span>
       </div>
-      {/* Solo el último bocadillo "sale" de la mascota */}
-      {latest && <div className="absolute -bottom-1.5 right-4 h-3 w-3 rotate-45 bg-ide-text" />}
     </li>
   )
 }
