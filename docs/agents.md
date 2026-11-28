@@ -5,6 +5,11 @@ Añadid una entrada por tarea relevante, con capturas si es posible.
 
 | Hora | Persona | Agente | Tarea | Resultado / notas |
 |------|---------|--------|-------|-------------------|
+| 2026-11-28 18:36 | — | Junie | Simplificació de la portada i selector inicial de rol | Selector directe d’alumnat/professorat; formulari d’accés separat i estil amable per a l’aula |
+| 2026-11-28 18:28 | — | Junie | Redisseny lúdic de Kodee’s Classroom | Portada amb estil de vinyeta, colors de Kodee i entrada de classe més juganera; es mantenen els accessos d’alumnat i professorat |
+| 2026-11-28 18:08 | — | Junie | Redisseny visual de la portada amb referència a webs de JetBrains | Portada amb estil de producte, accents taronja i entrada d’aula més clara; es preserven els fluxos d’alumnat i professorat |
+| 2026-11-28 17:52 | — | Junie | Diagnòstic de `uv` no reconegut al terminal | Confirmat `uv` 0.13.10 instal·lat; el directori consta al `PATH` persistent de l’usuari, però no al d’aquesta consola. Cal reiniciar l’IDE/terminal o afegir-lo temporalment al `PATH` |
+| 2026-11-28 17:31 | — | Junie | Diagnòstic de 502 a la càrrega d'exercici i Socket.IO | Confirmat: Vite retorna 502 per l'API i `/socket.io`; `npm run dev:server` no arrenca perquè `uv` no està disponible. Sense canvis de codi |
 |      |         |        | Scaffold del monorepo | |
 | 2026-11-28 | Héctor | Claude Code (Opus 5.5) | Pistes pregenerades per problema, espai per a la mascota i registre de pistes usades per alumne | Fet: JSON a data/levels, GET /api/levels/{id}, event hint:reveal, taula hint_usage; tsc i prova e2e de sockets OK |
 | 2026-11-28 | Héctor | Claude Code (Opus 5.5) | Mascota que parla amb bafarada (estil assistent d'escriptori) al panell de pistes | Fet: Pet + PetCharacter (SVG provisional) + useTypewriter; tsc OK, falta revisar-ho al navegador |
