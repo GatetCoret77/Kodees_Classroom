@@ -41,6 +41,13 @@ CREATE TABLE IF NOT EXISTS exercises (
 );
 CREATE INDEX IF NOT EXISTS exercises_room_created ON exercises (room, created_at DESC);
 
+-- Cada sala es del profesor que la crea (el `sub` de Auth0, o "demo" sin Auth0).
+CREATE TABLE IF NOT EXISTS rooms (
+    code TEXT PRIMARY KEY,
+    owner TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- Alumnos que han entrado alguna vez en la sala (para la clasificación).
 CREATE TABLE IF NOT EXISTS room_students (
     room TEXT NOT NULL,

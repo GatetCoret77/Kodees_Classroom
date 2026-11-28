@@ -7,7 +7,7 @@ interface TeacherDashboardProps {
 }
 
 export default function TeacherDashboard({ room }: TeacherDashboardProps) {
-  const students = useRoomStudents(room)
+  const { students, deniedReason } = useRoomStudents(room)
 
   return (
     <main className="p-6">
@@ -28,7 +28,13 @@ export default function TeacherDashboard({ room }: TeacherDashboardProps) {
         </Link>
       </div>
 
-      <StudentGrid students={students} />
+      {deniedReason ? (
+        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">
+          {deniedReason}
+        </p>
+      ) : (
+        <StudentGrid students={students} />
+      )}
     </main>
   )
 }

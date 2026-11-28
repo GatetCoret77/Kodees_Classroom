@@ -137,7 +137,8 @@ export interface ClientToServer {
   'student:join': (p: { room: string; name: string }) => void
   // hintsUsed = total de pistas abiertas en el problema (no la posición de la última)
   'hint:reveal': (p: { levelId: string; hintsUsed: number }) => void
-  'exercise:publish': (p: ExercisePublishPayload, ack: (r: { exerciseId: string }) => void) => void
+  /** error: el profesor no ha iniciado sesión o la sala no es suya */
+  'exercise:publish': (p: ExercisePublishPayload, ack: (r: { exerciseId?: string; error?: string }) => void) => void
   'exercise:attempt': (p: AttemptPayload, ack: (r: AttemptResult) => void) => void
   /** El profesor termina la sesión: los alumnos ven la clasificación final */
   'session:end': (p: { room: string }) => void
@@ -145,6 +146,8 @@ export interface ClientToServer {
 
 export interface ServerToClient {
   'room:state': (p: { room: string; students: StudentState[] }) => void
+  /** El profesor no puede entrar en la sala (sin sesión o es de otro profesor) */
+  'room:denied': (p: { room: string; reason: string }) => void
   'exercise:assigned': (p: Exercise) => void
   'leaderboard:show': (p: { rows: LeaderboardRow[] }) => void
 }

@@ -1,5 +1,6 @@
 import socketio
 
+from .auth import identify_teacher
 from .models import (
     AttemptPayload,
     ExercisePublishPayload,
@@ -15,6 +16,7 @@ from .services.exercises import (
 )
 from .services.hints import record_hints_used
 from .services.leaderboard import get_leaderboard, register_student
+from .services.rooms import claim_room, is_room_owner
 
 sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
 
@@ -23,6 +25,9 @@ rooms: dict[str, dict[str, StudentState]] = {}
 # Salas cuya sesión ha terminado: los alumnos ven la clasificación final (como al final de un
 # Kahoot). Si el profesor envía otro ejercicio, empieza otra ronda y se vuelve a ocultar.
 leaderboard_revealed: set[str] = set()
+
+NOT_SIGNED_IN = "Has d'iniciar sessió com a professor."
+NOT_YOUR_ROOM = "Aquesta sala és d'un altre professor."
 
 
 async def broadcast_room(room: str) -> None:
@@ -35,15 +40,36 @@ async def emit_leaderboard(room: str, to: str) -> None:
     await sio.emit("leaderboard:show", {"rows": rows}, room=to)
 
 
+async def room_access_error(sid: str, room: str) -> str | None:
+    """Por qué este socket no puede gestionar la sala, o None si es su profesor."""
+    teacher = (await sio.get_session(sid) or {}).get("teacher")
+    if not teacher:
+        return NOT_SIGNED_IN
+    return None if await is_room_owner(room, teacher) else NOT_YOUR_ROOM
+
+
 async def find_student(sid: str) -> tuple[str, StudentState] | None:
     room = (await sio.get_session(sid) or {}).get("room")
     student = rooms.get(room, {}).get(sid) if room else None
     return (room, student) if room and student else None
 
 
+@sio.event
+async def connect(sid: str, environ: dict, auth: dict | None = None) -> None:
+    # Los profesores se conectan con el token de Auth0; los alumnos, sin cuenta ni token
+    teacher = await identify_teacher((auth or {}).get("token"))
+    if teacher:
+        await sio.save_session(sid, {"teacher": teacher})
+
+
 @sio.on("teacher:join")
 async def teacher_join(sid: str, data: dict) -> None:
     room = data["room"]
+    teacher = (await sio.get_session(sid) or {}).get("teacher")
+    if not teacher or not await claim_room(room, teacher):
+        reason = NOT_YOUR_ROOM if teacher else NOT_SIGNED_IN
+        await sio.emit("room:denied", {"room": room, "reason": reason}, to=sid)
+        return
     await sio.enter_room(sid, f"teacher:{room}")
     rooms.setdefault(room, {})
     await broadcast_room(room)
@@ -60,7 +86,8 @@ async def student_join(sid: str, data: dict) -> None:
         id=sid, name=name, levelId=exercise_id, status=status
     )
     await register_student(room, name)
-    await sio.save_session(sid, {"room": room})
+    async with sio.session(sid) as session:
+        session["room"] = room
     if room in leaderboard_revealed:
         await emit_leaderboard(room, to=sid)
     await broadcast_room(room)
@@ -83,6 +110,9 @@ async def hint_reveal(sid: str, data: dict) -> None:
 @sio.on("exercise:publish")
 async def exercise_publish(sid: str, data: dict) -> dict:
     payload = ExercisePublishPayload.model_validate(data)
+    error = await room_access_error(sid, payload.room)
+    if error:
+        return {"error": error}
     exercise = await create_exercise(payload)
     leaderboard_revealed.discard(payload.room)
     for student in rooms.get(payload.room, {}).values():
@@ -122,6 +152,8 @@ async def exercise_attempt(sid: str, data: dict) -> dict:
 @sio.on("session:end")
 async def session_end(sid: str, data: dict) -> None:
     room = data["room"]
+    if await room_access_error(sid, room):
+        return
     leaderboard_revealed.add(room)
     await emit_leaderboard(room, to=f"student:{room}")
 
