@@ -8,7 +8,7 @@ Lee este fichero entero antes de tocar código. Si una norma choca con lo que te
 ## Stack
 
 - **client/**: React 19 + TypeScript + Vite + Tailwind v4 + Blockly + socket.io-client
-- **server/**: Python 3.10+ · FastAPI + python-socketio + SQLite + OpenAI (gestionado con uv)
+- **server/**: Python 3.10+ · FastAPI + python-socketio + PostgreSQL en Tiger Data (psycopg async) + OpenAI (gestionado con uv)
 - **Arranque:** `npm run dev` en la raíz (levanta el servidor en :3001 y el cliente en :5173 con proxy).
 - **Contrato de eventos de Socket.IO:** `client/src/types.ts` ⇄ `server/app/models.py`. **Si cambias uno, cambia el otro en el mismo commit.**
 
@@ -46,7 +46,7 @@ KodeeClassroom/
     ├── app/
     │   ├── main.py        ← crea la app y conecta las piezas. Sin lógica.
     │   ├── config.py      ← settings (única fuente de variables de entorno)
-    │   ├── db.py          ← conexión y esquema SQLite
+    │   ├── db.py          ← pool de conexiones y esquema de PostgreSQL (Tiger Data)
     │   ├── models.py      ← modelos Pydantic compartidos + contrato de sockets
     │   ├── ai.py          ← cliente de OpenAI (solo eso)
     │   ├── realtime.py    ← servidor Socket.IO y handlers de eventos (salas, intentos)
@@ -113,7 +113,7 @@ KodeeClassroom/
 - **Estilo PEP 8**, `snake_case` para funciones y variables, `PascalCase` para clases. Las líneas de 100 caracteres como máximo.
 - **Async de verdad:** dentro de los handlers usa `AsyncOpenAI` y nunca llamadas bloqueantes (`time.sleep`, `requests`).
 - **Configuración** solo a través de `app/config.py` (`settings`). No leas `os.environ` en otros sitios.
-- **SQL:** siempre con parámetros (`?`), nunca f-strings con datos del usuario.
+- **SQL:** siempre con parámetros (`%s` o `%(nombre)s`), nunca f-strings con datos del usuario. Las consultas son asíncronas, con el `pool` de `db.py` (`async with pool.connection() as conn`).
 - **Errores:** valida en la entrada (Pydantic) y devuelve `HTTPException` con un mensaje claro. No captures `Exception` para silenciarla.
 - **Dependencias:** se añaden con `uv add <paquete>`, nunca con `pip install`.
 
@@ -132,7 +132,7 @@ KodeeClassroom/
 
 ## Seguridad y secretos
 
-- Nunca hagas commit de `.env`, claves, `*.db` ni tokens. Si ves uno en el diff, para y avisa.
+- Nunca hagas commit de `.env`, claves, la cadena de conexión de la base de datos, `*.db` ni tokens. Si ves uno en el diff, para y avisa.
 - No pegues claves en prompts, logs ni comentarios.
 
 ## Git

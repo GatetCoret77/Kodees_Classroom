@@ -13,7 +13,7 @@ HackEPS 2026 · Reto JetBrains *No code / Low code*.
 ```bash
 npm install                 # dependencias del cliente y de la raíz
 (cd server && uv sync)      # dependencias de Python
-cp .env.example .env        # y pon tu OPENAI_API_KEY
+cp .env.example .env        # y pon DATABASE_URL (Tiger Data) y OPENAI_API_KEY
 npm run dev                 # arranca el servidor y el cliente
 ```
 
@@ -25,7 +25,7 @@ npm run dev                 # arranca el servidor y el cliente
 ```
 client/   React + Vite + Tailwind + Blockly (UI del alumno y del profesor)
           src/types.ts = contrato de eventos de Socket.IO
-server/   FastAPI + python-socketio + SQLite + OpenAI
+server/   FastAPI + python-socketio + PostgreSQL (Tiger Data) + OpenAI
           app/models.py = el mismo contrato en Pydantic (mantener sincronizado)
 docs/     agents.md: registro del desarrollo con agentes (JetBrains Air)
 ```

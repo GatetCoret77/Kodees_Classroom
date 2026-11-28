@@ -67,7 +67,7 @@ export function useTeacherAssistant(
     try {
       const published = await publishExercise(room, files)
       const checkNote = published.autoChecked
-        ? 'El corregiré automàticament quan l\'executin.'
+        ? `Es corregirà amb ${published.testNames.length} proves: ${published.testNames.join(', ')}.`
         : 'Sense IA no puc calcular la sortida correcta, així que no es corregirà automàticament.'
       addEntry({
         role: 'assistant',

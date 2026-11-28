@@ -10,7 +10,8 @@ class Settings(BaseSettings):
 
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
-    db_path: str = str(Path(__file__).resolve().parents[1] / "kodee.db")
+    # Cadena de conexión de PostgreSQL (Tiger Data). Va en .env, nunca en el código
+    database_url: str = ""
 
     @property
     def ai_enabled(self) -> bool:

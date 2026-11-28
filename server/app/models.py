@@ -54,6 +54,36 @@ class AssistantReply(BaseModel):
     errors: list[CodeError]
 
 
+class TestAssignment(BaseModel):
+    """Sustituye el valor de una variable de primer nivel del programa (p. ej. notes = [5, 5])."""
+
+    variable: str = Field(min_length=1, max_length=50)
+    # Literal de Python, como texto
+    value: str = Field(min_length=1, max_length=2_000)
+
+
+class TestInput(BaseModel):
+    """Una prueba sin su resultado: es lo único que llega al alumno."""
+
+    name: str = Field(min_length=1, max_length=80)
+    assignments: list[TestAssignment] = Field(max_length=10)
+
+
+class TestCase(TestInput):
+    expectedOutput: str = Field(max_length=20_000)
+
+
+class TestOutput(BaseModel):
+    output: str = Field(max_length=20_000)
+    # El programa ha fallado o no ha acabado
+    failed: bool
+
+
+class TestResult(BaseModel):
+    name: str
+    passed: bool
+
+
 class Exercise(BaseModel):
     """Lo que recibe el alumno. Nunca incluye la salida esperada."""
 
@@ -61,6 +91,8 @@ class Exercise(BaseModel):
     title: str
     files: list[CodeFile]
     hints: list[str]
+    # Pruebas que el alumno ejecuta al comprobar (la primera son los datos del enunciado)
+    tests: list[TestInput] = []
 
 
 class StudentExercise(Exercise):
@@ -73,6 +105,7 @@ class ExerciseDefinition(Exercise):
     """Ejercicio completo, tal como se guarda en el servidor."""
 
     expected_output: str | None = None
+    test_cases: list[TestCase] = []
 
 
 class ExercisePrepareRequest(BaseModel):
@@ -93,6 +126,16 @@ class ExercisePublishPayload(BaseModel):
     files: list[CodeFile] = Field(min_length=1, max_length=10)
     hints: list[str] = Field(max_length=10)
     expectedOutput: str | None = Field(default=None, max_length=20_000)
+    testCases: list[TestCase] = Field(default=[], max_length=12)
+
+
+class TestCasesRequest(BaseModel):
+    files: list[CodeFile] = Field(min_length=1, max_length=10)
+
+
+class TestCasesReply(BaseModel):
+    # Pruebas extra propuestas por la IA, sin resultado: el navegador del profesor lo calcula
+    tests: list[TestInput]
 
 
 class AttemptPayload(BaseModel):
@@ -101,12 +144,15 @@ class AttemptPayload(BaseModel):
     output: str = Field(max_length=20_000)
     # El programa ha acabado con una excepción
     failed: bool
+    # Una salida por prueba del ejercicio, en el mismo orden
+    testOutputs: list[TestOutput] = Field(default=[], max_length=12)
 
 
 class AttemptResult(BaseModel):
     # False si el ejercicio no tiene salida esperada y no se puede corregir solo
     checked: bool
     success: bool
+    testResults: list[TestResult] = []
 
 
 class LeaderboardRow(BaseModel):
