@@ -31,8 +31,8 @@ export interface CheckFeedback {
 }
 
 const VERDICT_COLORS: Record<CheckVerdict, string> = { solved: GREEN, 'not-solved': RED, unavailable: GREY }
-const NOT_FINISHED_MESSAGE = "El programa no ha acabat bé, així que no s'ha pogut comprovar."
-const ALREADY_SOLVED_MESSAGE = 'Ja has resolt aquest exercici. Espera el professor: aviat arribarà el següent!'
+const NOT_FINISHED_MESSAGE = 'El programa no ha terminado bien, así que no se ha podido comprobar.'
+const ALREADY_SOLVED_MESSAGE = 'Ya has resuelto este ejercicio. Espera al profesor: ¡pronto llegará el siguiente!'
 
 export interface SidePanelControls {
   minimized: boolean
@@ -49,7 +49,7 @@ interface IdeProps {
   renderLeftPanel: (controls: SidePanelControls) => ReactNode
   /** Panel de la derecha: pistas para el alumno, chat con la IA para el profesor */
   renderSidePanel: (controls: SidePanelControls) => ReactNode
-  /** Si se pasa, aparece el botón "Comprovar": ejecuta el programa y lo envía a corregir */
+  /** Si se pasa, aparece el botón "Comprobar": ejecuta el programa y lo envía a corregir */
   onCheck?: (run: FinishedRun) => Promise<CheckFeedback>
   /** Ejercicio ya resuelto: no se puede volver a comprobar */
   solved?: boolean
@@ -91,7 +91,7 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
 
   /** Ejecuta un fichero mostrando la salida en la terminal y devuelve lo que ha escrito. */
   const runProgram = async (fileName: string) => {
-    if (!pythonRunner.isReady) out.info('Carregant Python...\n')
+    if (!pythonRunner.isReady) out.info('Cargando Python...\n')
     let stdout = ''
     const onStdout = (text: string) => {
       stdout += text
@@ -99,8 +99,8 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
     }
     const outcome = await pythonRunner.run(workspace.files, fileName, { onStdout, onStderr: out.error })
     if (outcome.error) out.error(outcome.error.text)
-    if (outcome.status === 'timeout') out.error('Aturat després de 10 segons (possible bucle infinit).\n')
-    if (outcome.status === 'stopped') out.info('^C Execució aturada.\n')
+    if (outcome.status === 'timeout') out.error('Detenido tras 10 segundos (posible bucle infinito).\n')
+    if (outcome.status === 'stopped') out.info('^C Ejecución detenida.\n')
     return { stdout, status: outcome.status }
   }
 
@@ -166,7 +166,7 @@ export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERROR
                 toolbar={(toolbarContent || onCheck) && (
                   <>
                     {toolbarContent}
-                    {onCheck && <CheckButton checking={checking} solved={solved} verdict={verdict} onCheck={() => void shellRef.current?.execute('comprovar')} />}
+                    {onCheck && <CheckButton checking={checking} solved={solved} verdict={verdict} onCheck={() => void shellRef.current?.execute('comprobar')} />}
                   </>
                 )}
               />

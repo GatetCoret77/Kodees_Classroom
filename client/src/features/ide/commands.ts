@@ -16,14 +16,14 @@ export interface CommandContext {
   check?: () => Promise<void>
 }
 
-const HELP_TEXT = `Ordres disponibles:
-  python <fitxer>   Executa un fitxer de Python (ex: python main.py)
-  ls                Llista els fitxers
-  cat <fitxer>      Mostra el contingut d'un fitxer
-  clear             Neteja la terminal
-  help              Mostra aquesta ajuda
+const HELP_TEXT = `Comandos disponibles:
+  python <fichero>  Ejecuta un fichero de Python (ej.: python main.py)
+  ls                Lista los ficheros
+  cat <fichero>     Muestra el contenido de un fichero
+  clear             Limpia la terminal
+  help              Muestra esta ayuda
 `
-const CHECK_HELP = `  comprovar         Comprova si l'exercici ja està corregit del tot
+const CHECK_HELP = `  comprobar         Comprueba si el ejercicio ya está corregido del todo
 `
 
 export async function executeCommand(line: string, ctx: CommandContext): Promise<void> {
@@ -34,7 +34,7 @@ export async function executeCommand(line: string, ctx: CommandContext): Promise
     case 'help':
       ctx.out.write(ctx.check ? HELP_TEXT + CHECK_HELP : HELP_TEXT)
       return
-    case 'comprovar':
+    case 'comprobar':
       if (ctx.check) return ctx.check()
       break
     case 'ls':
@@ -42,7 +42,7 @@ export async function executeCommand(line: string, ctx: CommandContext): Promise
       return
     case 'cat': {
       const file = args[0] ? findFile(args[0]) : undefined
-      if (!file) return ctx.out.error(`cat: ${args[0] ?? ''}: no existeix aquest fitxer\n`)
+      if (!file) return ctx.out.error(`cat: ${args[0] ?? ''}: no existe ese fichero\n`)
       ctx.out.write(file.content.endsWith('\n') ? file.content : `${file.content}\n`)
       return
     }
@@ -52,11 +52,11 @@ export async function executeCommand(line: string, ctx: CommandContext): Promise
     case 'python':
     case 'python3': {
       const target = args[0] ?? ctx.activeFile
-      if (!findFile(target)) return ctx.out.error(`python: no es pot obrir '${target}': no existeix\n`)
-      if (!target.endsWith('.py')) return ctx.out.error(`python: '${target}' no és un fitxer de Python\n`)
+      if (!findFile(target)) return ctx.out.error(`python: no se puede abrir '${target}': no existe\n`)
+      if (!target.endsWith('.py')) return ctx.out.error(`python: '${target}' no es un fichero de Python\n`)
       return ctx.runFile(target)
     }
   }
-  // Ordres desconegudes, i 'comprovar' fora de l'IDE de l'alumne
-  ctx.out.error(`${command}: ordre no trobada. Escriu 'help' per veure les ordres disponibles.\n`)
+  // Comandos desconocidos, y 'comprobar' fuera del IDE del alumno
+  ctx.out.error(`${command}: comando no encontrado. Escribe 'help' para ver los comandos disponibles.\n`)
 }

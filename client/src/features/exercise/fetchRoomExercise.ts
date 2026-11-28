@@ -7,6 +7,6 @@ import type { StudentExercise } from '../../types'
 export async function fetchRoomExercise(room: string, student: string): Promise<StudentExercise | null> {
   const query = new URLSearchParams({ student })
   const response = await fetch(`/api/rooms/${encodeURIComponent(room)}/exercise?${query}`)
-  if (!response.ok) throw new Error(`No s'ha pogut carregar l'exercici (${response.status})`)
+  if (!response.ok) throw new Error(`No se ha podido cargar el ejercicio (${response.status})`)
   return response.json() as Promise<StudentExercise | null>
 }

@@ -8,5 +8,5 @@ async def require_teacher(authorization: str = Header("")) -> str:
     token = authorization.removeprefix("Bearer ").strip() or None
     teacher = await identify_teacher(token)
     if teacher is None:
-        raise HTTPException(status_code=401, detail="Has d'iniciar sessió com a professor.")
+        raise HTTPException(status_code=401, detail="Tienes que iniciar sesión como profesor.")
     return teacher

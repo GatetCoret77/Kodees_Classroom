@@ -7,7 +7,7 @@ from .teacher_auth import require_teacher
 # Hub del profesor. Cada profesor solo ve y toca sus tests: si no es suyo, es "no existe" (404).
 router = APIRouter(prefix="/api/teacher/quizzes", tags=["quizzes"])
 
-NOT_FOUND = "No s'ha trobat el test."
+NOT_FOUND = "No se ha encontrado el test."
 
 
 def ensure_found(found: object) -> None:

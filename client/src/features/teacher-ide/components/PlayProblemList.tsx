@@ -7,7 +7,7 @@ interface PlayProblemListProps {
 /** Problemas del test en modo jugar: cuál está en marcha, cuáles se han enviado y el siguiente. */
 export default function PlayProblemList({ session }: PlayProblemListProps) {
   const { quiz, sentIds, currentId, next, sending } = session
-  if (!quiz) return <p className="text-[#a5a0ad]">{session.error ?? 'Carregant el test…'}</p>
+  if (!quiz) return <p className="text-[#a5a0ad]">{session.error ?? 'Cargando el test…'}</p>
 
   return (
     <section aria-labelledby="play-problems-title" className="flex min-h-0 flex-col">
@@ -20,22 +20,22 @@ export default function PlayProblemList({ session }: PlayProblemListProps) {
             className="w-full rounded-2xl bg-[#7952df] px-6 py-5 text-left text-white shadow-[0_18px_50px_-20px_rgba(121,82,223,0.8)] transition hover:bg-[#8967e7] disabled:opacity-60"
           >
             <span className="block font-mono text-xs uppercase tracking-wide text-white/70">
-              {sentIds.length === 0 ? 'Comença la classe' : 'Següent problema'}
+              {sentIds.length === 0 ? 'Empezar la clase' : 'Siguiente problema'}
             </span>
             <span className="mt-1 block text-xl font-semibold">
-              {sending ? 'Enviant…' : `▶ Envia «${next.title}»`}
+              {sending ? 'Enviando…' : `▶ Enviar «${next.title}»`}
             </span>
           </button>
         ) : (
           <p className="rounded-2xl border border-[#5fb865]/40 bg-[#5fb865]/10 px-6 py-5 text-[#9be3a0]">
-            Ja has enviat tots els problemes. Quan acabin, mostra la classificació final des del panell de la dreta.
+            Ya has enviado todos los problemas. Cuando terminen, muestra la clasificación final desde el panel de la derecha.
           </p>
         )}
         {session.error && <p role="alert" className="mt-3 text-sm text-[#ff9b9b]">{session.error}</p>}
       </div>
 
       <h2 id="play-problems-title" className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#a5a0ad]">
-        Problemes del test
+        Problemas del test
       </h2>
       <ol className="min-h-0 space-y-2 overflow-y-auto pr-1">
         {quiz.problems.map((problem, index) => {
@@ -52,19 +52,19 @@ export default function PlayProblemList({ session }: PlayProblemListProps) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-white">{problem.title}</p>
                 <p className="text-xs text-[#a5a0ad]">
-                  {problem.autoChecked ? `${problem.testNames.length} proves` : 'Sense correcció automàtica'}
+                  {problem.autoChecked ? `${problem.testNames.length} pruebas` : 'Sin corrección automática'}
                 </p>
               </div>
-              {isCurrent && <span className="rounded-full bg-[#9b7af0]/20 px-2.5 py-1 text-xs font-semibold text-[#c8b6ff]">En marxa</span>}
-              {wasSent && !isCurrent && <span className="text-xs text-[#a5a0ad]">Enviat</span>}
+              {isCurrent && <span className="rounded-full bg-[#9b7af0]/20 px-2.5 py-1 text-xs font-semibold text-[#c8b6ff]">En marcha</span>}
+              {wasSent && !isCurrent && <span className="text-xs text-[#a5a0ad]">Enviado</span>}
               <button
                 type="button"
                 onClick={() => void session.send(problem.id)}
                 disabled={sending}
-                aria-label={`${wasSent ? 'Torna a enviar' : 'Envia'} «${problem.title}»`}
+                aria-label={`${wasSent ? 'Volver a enviar' : 'Enviar'} «${problem.title}»`}
                 className="rounded-lg border border-white/15 px-3 py-1.5 text-sm text-white transition hover:border-[#9b7af0] hover:bg-white/5 disabled:opacity-40"
               >
-                {wasSent ? 'Reenvia' : 'Envia'}
+                {wasSent ? 'Reenviar' : 'Enviar'}
               </button>
             </li>
           )

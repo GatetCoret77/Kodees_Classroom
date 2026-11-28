@@ -8,7 +8,7 @@ export default function HomeHeader({ onCreateRoom }: HomeHeaderProps) {
   return (
     <header className="border-b border-ide-border/70 bg-ide-panel/80">
       <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-6">
-        <a href="/" aria-label="Kodee’s Classroom, inici" className="flex items-center gap-3">
+        <a href="/" aria-label="Kodee’s Classroom, inicio" className="flex items-center gap-3">
           <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-ide-bg">
             <img src={kodeeHead} alt="" className="size-8 object-contain" />
           </span>
@@ -29,7 +29,7 @@ export default function HomeHeader({ onCreateRoom }: HomeHeaderProps) {
             onClick={onCreateRoom}
             className="rounded-xl border border-ide-border bg-ide-bg/40 px-4 py-2.5 text-sm font-semibold text-ide-text transition hover:border-ide-accent/70 hover:bg-ide-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
           >
-            Crear classe
+            Crear clase
           </button>
         </div>
       </div>

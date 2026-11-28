@@ -33,19 +33,19 @@ export default function PlayControl({ quizId, room, renderChat }: PlayControlPro
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-6 py-3">
           <div className="min-w-0">
             <Link to="/teacher/hub" className="text-xs text-[#a5a0ad] hover:text-white">
-              ← Els meus tests
+              ← Mis tests
             </Link>
             <h1 className="truncate text-lg font-semibold">{session.quiz?.title ?? 'Test'}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-3 text-sm">
             <span className="text-[#a5a0ad]">
-              {students.length === 1 ? '1 alumne connectat' : `${students.length} alumnes connectats`}
+              {students.length === 1 ? '1 alumno conectado' : `${students.length} alumnos conectados`}
             </span>
             <Link
               to={`/teacher/hub/${quizId}/edit`}
               className="rounded-lg border border-white/15 px-3 py-1.5 text-white transition hover:border-[#9b7af0] hover:bg-white/5"
             >
-              ✎ Edita
+              ✎ Editar
             </Link>
             <Link
               to={`/teacher?room=${encodeURIComponent(room)}`}
@@ -53,16 +53,16 @@ export default function PlayControl({ quizId, room, renderChat }: PlayControlPro
               rel="noreferrer"
               className="rounded-lg border border-white/15 px-3 py-1.5 text-white transition hover:border-[#9b7af0] hover:bg-white/5"
             >
-              Tauler d’alumnes ↗
+              Panel de alumnos ↗
             </Link>
           </div>
         </header>
 
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(320px,2fr)] gap-6 p-6">
           <div className="flex min-h-0 flex-col gap-5">
-            <section aria-label="Codi de la sala" className="rounded-2xl border border-white/10 bg-[#18151f] px-6 py-5">
+            <section aria-label="Código de la sala" className="rounded-2xl border border-white/10 bg-[#18151f] px-6 py-5">
               <p className="text-sm text-[#a5a0ad]">
-                Els alumnes entren a <span className="font-semibold text-white">{window.location.host}</span> amb el codi
+                Los alumnos entran en <span className="font-semibold text-white">{window.location.host}</span> con el código
               </p>
               <p className="mt-1 font-mono text-6xl font-bold tracking-[0.2em] text-white">{room}</p>
               {deniedReason && <p role="alert" className="mt-3 text-sm text-[#ff9b9b]">{deniedReason}</p>}
@@ -70,15 +70,15 @@ export default function PlayControl({ quizId, room, renderChat }: PlayControlPro
             <PlayProblemList session={session} />
           </div>
 
-          <aside aria-label="Classificació en directe" className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-ide-border bg-ide-panel">
+          <aside aria-label="Clasificación en directo" className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-ide-border bg-ide-panel">
             <h2 className="border-b border-ide-border px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-ide-muted">
-              Classificació en directe
+              Clasificación en directo
             </h2>
             {/* Solo cuando la sala ya es del profesor: antes, el servidor no deja ver la clasificación */}
             {joined ? (
               <Leaderboard room={room} students={students} />
             ) : (
-              <p className="p-3 text-sm text-ide-muted">{deniedReason ?? 'Obrint la sala…'}</p>
+              <p className="p-3 text-sm text-ide-muted">{deniedReason ?? 'Abriendo la sala…'}</p>
             )}
           </aside>
         </div>

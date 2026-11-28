@@ -33,8 +33,8 @@ Rules:
 
 Response format (mandatory):
 - `tests`: each test with `name` and `assignments` (a list of `variable` / `value` pairs).
-- `name` is a short description in correct Catalan (5 words at most) of what makes THIS test's
-  data special for THIS program, for example «Un sol element» or «Valor just al límit».
+- `name` is a short description in correct Spanish (5 words at most) of what makes THIS test's
+  data special for THIS program, for example «Un solo elemento» or «Valor justo en el límite».
   Never copy these examples if they do not describe the data.
 """
 
@@ -68,7 +68,7 @@ async def propose_test_cases(solution_files: list[CodeFile]) -> list[TestInput]:
         raise AssistantUnavailableError(str(error)) from error
     draft = response.output_parsed
     if draft is None:
-        raise AssistantUnavailableError("El model no ha retornat una resposta vàlida")
+        raise AssistantUnavailableError("El modelo no ha devuelto una respuesta válida")
     tests = [_to_test_input(test) for test in draft.tests]
     return [test for test in tests if test is not None][:MAX_EXTRA_TESTS]
 

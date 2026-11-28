@@ -36,8 +36,8 @@ room_chat_messages: dict[str, list[RoomChatMessage]] = {}
 # Kahoot). Si el profesor envía otro ejercicio, empieza otra ronda y se vuelve a ocultar.
 leaderboard_revealed: set[str] = set()
 
-NOT_SIGNED_IN = "Has d'iniciar sessió com a professor."
-NOT_YOUR_ROOM = "Aquesta sala és d'un altre professor."
+NOT_SIGNED_IN = "Tienes que iniciar sesión como profesor."
+NOT_YOUR_ROOM = "Esta sala es de otro profesor."
 
 
 async def broadcast_room(room: str) -> None:
@@ -84,7 +84,7 @@ async def teacher_join(sid: str, data: dict) -> None:
     # Se añade a la sesión sin reemplazarla: la identidad del profesor ("teacher") se guardó al
     # conectar y la necesitan exercise:publish y session:end
     async with sio.session(sid) as session:
-        session.update({"room": room, "chatRoom": room, "role": "teacher", "name": "Professor"})
+        session.update({"room": room, "chatRoom": room, "role": "teacher", "name": "Profesor"})
     rooms.setdefault(room, {})
     await broadcast_room(room)
 
@@ -195,7 +195,7 @@ async def quiz_send_problem(sid: str, data: dict) -> dict:
     teacher = (await sio.get_session(sid))["teacher"]
     exercise = await get_problem_to_send(teacher, payload.quizId, payload.problemId, payload.room)
     if exercise is None:
-        return {"error": "No s'ha trobat el problema."}
+        return {"error": "No se ha encontrado el problema."}
     return {"exerciseId": await assign_exercise(exercise)}
 
 

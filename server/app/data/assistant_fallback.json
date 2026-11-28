@@ -1,21 +1,21 @@
 {
-  "reply": "La IA no està configurada (falta OPENAI_API_KEY), així que et mostro un exercici d'exemple amb 2 errors.",
+  "reply": "La IA no está configurada (falta OPENAI_API_KEY), así que te enseño un ejercicio de ejemplo con 2 errores.",
   "files": [
     {
       "name": "main.py",
-      "content": "notes = [7, 5, 9, 6, 8]\n\ntotal = 0\nfor nota in notes:\n    total = nota\n\nmitjana = total / 4\nprint(\"La mitjana és:\", mitjana)\n"
+      "content": "notas = [7, 5, 9, 6, 8]\n\ntotal = 0\nfor nota in notas:\n    total = nota\n\nmedia = total / 4\nprint(\"La media es:\", media)\n"
     }
   ],
   "errors": [
     {
       "file": "main.py",
       "line": 5,
-      "message": "L'acumulador se sobreescriu a cada volta: hauria de sumar la nota a total, no substituir-lo."
+      "message": "El acumulador se sobrescribe en cada vuelta: debería sumar la nota a total, no sustituirlo."
     },
     {
       "file": "main.py",
       "line": 7,
-      "message": "Divideix sempre entre 4, però hi ha 5 notes: hauria de dividir entre len(notes)."
+      "message": "Divide siempre entre 4, pero hay 5 notas: debería dividir entre len(notas)."
     }
   ]
 }

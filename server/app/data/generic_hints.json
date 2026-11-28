@@ -1,6 +1,6 @@
 [
-  "Executa el programa i compara el que surt amb el que hauria de sortir. On comença a ser diferent?",
-  "Llegeix el programa línia a línia i explica't en veu alta què fa cada una.",
-  "Afegeix print() per veure què valen les variables a cada pas. Algun valor et sorprèn?",
-  "Fixa't en els bucles i les condicions: es repeteixen o es compleixen les vegades que toca?"
+  "Ejecuta el programa y compara lo que sale con lo que debería salir. ¿Dónde empieza a ser diferente?",
+  "Lee el programa línea a línea y explícate en voz alta qué hace cada una.",
+  "Añade print() para ver cuánto valen las variables en cada paso. ¿Algún valor te sorprende?",
+  "Fíjate en los bucles y las condiciones: ¿se repiten o se cumplen las veces que toca?"
 ]

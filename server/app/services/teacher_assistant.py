@@ -23,7 +23,7 @@ TEACHER_ASSISTANT_FORMAT = """\
   the exact text of that line in `line_text` and a short explanation for the teacher. If there
   are no errors, empty.
 - `reply`: 3 sentences at most, without repeating the code.
-- Write `reply` and the error explanations in Catalan.
+- Write `reply` and the error explanations in Spanish (Spain).
 """
 
 
@@ -67,7 +67,7 @@ async def ask_teacher_assistant(request: AssistantRequest) -> AssistantReply:
         raise AssistantUnavailableError(str(error)) from error
     draft = response.output_parsed
     if draft is None:
-        raise AssistantUnavailableError("El model no ha retornat una resposta vàlida")
+        raise AssistantUnavailableError("El modelo no ha devuelto una respuesta válida")
     new_files = [CodeFile(name=file.name, content=file.content) for file in draft.files]
     errors = [resolve_error(error, new_files or request.files) for error in draft.errors]
     return AssistantReply(reply=draft.reply, files=new_files, errors=errors)

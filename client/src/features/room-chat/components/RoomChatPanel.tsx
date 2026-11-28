@@ -12,7 +12,7 @@ interface RoomChatPanelProps {
   onToggleMinimized: () => void
 }
 
-const TIME_FORMAT = new Intl.DateTimeFormat('ca-ES', { hour: '2-digit', minute: '2-digit' })
+const TIME_FORMAT = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
 
 export default function RoomChatPanel({ room, name, role, minimized, onToggleMinimized }: RoomChatPanelProps) {
   const { messages, clientId, error, send } = useRoomChat(room, name, role)
@@ -46,12 +46,12 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
         <button
           type="button"
           onClick={onToggleMinimized}
-          aria-label="Obre el xat de classe"
-          title="Obre el xat de classe"
+          aria-label="Abrir el chat de clase"
+          title="Abrir el chat de clase"
           className="flex h-full w-full flex-col items-center gap-2 pt-3 text-ide-muted hover:bg-ide-hover hover:text-ide-text"
         >
           <img src={teacherImage} alt="" className="size-8 rounded-full object-cover" />
-          <span className="text-[10px] font-semibold uppercase tracking-wide [writing-mode:vertical-rl]">Xat</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide [writing-mode:vertical-rl]">Chat</span>
         </button>
       </aside>
     )
@@ -61,27 +61,27 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
     <aside className="flex h-full min-w-0 flex-col border-r border-ide-border bg-ide-panel">
       <header className="flex h-12 shrink-0 items-center justify-between border-b border-ide-border px-3">
         <div className="flex min-w-0 items-center gap-2">
-          <img src={teacherImage} alt="Foto del professor" className="size-8 rounded-full object-cover" />
+          <img src={teacherImage} alt="Foto del profesor" className="size-8 rounded-full object-cover" />
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-ide-text">Xat de classe</h2>
+            <h2 className="truncate text-sm font-semibold text-ide-text">Chat de clase</h2>
             <p className="text-[11px] text-ide-muted">Sala {room}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onToggleMinimized}
-          aria-label="Minimitza el xat de classe"
-          title="Minimitza el xat"
+          aria-label="Minimizar el chat de clase"
+          title="Minimizar el chat"
           className="ml-2 flex size-7 shrink-0 items-center justify-center rounded text-lg leading-none text-ide-muted hover:bg-ide-hover hover:text-ide-text"
         >
           —
         </button>
       </header>
 
-      <ol aria-label="Missatges del xat" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+      <ol aria-label="Mensajes del chat" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
         {messages.length === 0 ? (
           <li className="m-auto max-w-[220px] text-center text-sm text-ide-muted">
-            Encara no hi ha missatges. Saluda la classe!
+            Todavía no hay mensajes. ¡Saluda a la clase!
           </li>
         ) : (
           messages.map((message) => {
@@ -98,7 +98,7 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
                       </span>
                     )}
                     <span className="max-w-[130px] truncate text-[11px] font-semibold">
-                      {isOwnMessage ? 'Tu' : isTeacher ? 'Professor' : message.sender}
+                      {isOwnMessage ? 'Tu' : isTeacher ? 'Profesor' : message.sender}
                     </span>
                     <time className="text-[10px] opacity-70" dateTime={message.sentAt}>
                       {TIME_FORMAT.format(new Date(message.sentAt))}
@@ -133,7 +133,7 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
           <div
             id="room-chat-emoji-picker"
             role="group"
-            aria-label="Emoticones de Kodee"
+            aria-label="Emoticonos de Kodee"
             className="absolute bottom-full left-3 right-3 z-10 mb-2 max-h-56 overflow-y-auto rounded-2xl border border-ide-border bg-ide-panel p-2 shadow-xl"
           >
             <div className="grid grid-cols-5 gap-1">
@@ -142,7 +142,7 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
                   key={emoji.token}
                   type="button"
                   onClick={() => insertEmoji(emoji.token)}
-                  aria-label={`Insereix ${emoji.label.toLowerCase()}`}
+                  aria-label={`Insertar ${emoji.label.toLowerCase()}`}
                   title={emoji.label}
                   className="grid aspect-square place-items-center rounded-xl transition hover:bg-ide-hover focus-visible:outline-2 focus-visible:outline-ide-accent"
                 >
@@ -159,7 +159,7 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
         <div className="flex items-end gap-2">
           <textarea
             ref={textareaRef}
-            aria-label="Escriu un missatge per a la classe"
+            aria-label="Escribe un mensaje para la clase"
             maxLength={500}
             rows={2}
             value={draft}
@@ -170,16 +170,16 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
               event.preventDefault()
               event.currentTarget.form?.requestSubmit()
             }}
-            placeholder="Escriu un missatge..."
+            placeholder="Escribe un mensaje..."
             className="h-12 min-h-12 min-w-0 flex-1 resize-none rounded-lg border border-ide-border bg-ide-bg px-3 py-1.5 text-sm text-ide-text outline-none placeholder:text-ide-muted focus:border-ide-accent"
           />
           <button
             type="button"
             onClick={() => setEmojiPickerOpen((open) => !open)}
-            aria-label={emojiPickerOpen ? 'Tanca les emoticones' : 'Obre les emoticones'}
+            aria-label={emojiPickerOpen ? 'Cerrar los emoticonos' : 'Abrir los emoticonos'}
             aria-expanded={emojiPickerOpen}
             aria-controls={emojiPickerOpen ? 'room-chat-emoji-picker' : undefined}
-            title="Emoticones de Kodee"
+            title="Emoticonos de Kodee"
             className="grid size-12 shrink-0 place-items-center rounded-lg border border-ide-border text-xl text-ide-text transition hover:bg-ide-hover focus-visible:outline-2 focus-visible:outline-ide-accent"
           >
             <span aria-hidden="true">☺</span>
@@ -187,7 +187,7 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
           <button
             type="submit"
             disabled={!draft.trim() || sending}
-            aria-label="Envia el missatge"
+            aria-label="Enviar el mensaje"
             className="grid size-12 shrink-0 place-items-center rounded-lg bg-[#7952df] text-white transition hover:bg-[#8967e7] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

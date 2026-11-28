@@ -13,7 +13,7 @@ class RoomChatHandlerTests(unittest.IsolatedAsyncioTestCase):
         message = RoomChatMessage(
             id="message-id",
             senderId="teacher-sid",
-            sender="Professor",
+            sender="Profesor",
             role="teacher",
             content="Hola classe!",
             sentAt="2026-11-28T20:00:00+00:00",
@@ -61,7 +61,7 @@ class RoomChatHandlerTests(unittest.IsolatedAsyncioTestCase):
                 realtime.sio,
                 "get_session",
                 new_callable=AsyncMock,
-                return_value={"room": "ABC123", "role": "teacher", "name": "Professor"},
+                return_value={"room": "ABC123", "role": "teacher", "name": "Profesor"},
             ),
             patch.object(realtime.sio, "emit", new_callable=AsyncMock) as emit,
         ):
@@ -71,7 +71,7 @@ class RoomChatHandlerTests(unittest.IsolatedAsyncioTestCase):
         event, message = emit.await_args.args
         self.assertEqual(event, "room-chat:message")
         self.assertEqual(message["senderId"], "teacher-sid")
-        self.assertEqual(message["sender"], "Professor")
+        self.assertEqual(message["sender"], "Profesor")
         self.assertEqual(message["role"], "teacher")
         self.assertEqual(message["content"], "Bon dia!")
         self.assertEqual(emit.await_args.kwargs, {"room": "chat:ABC123"})
