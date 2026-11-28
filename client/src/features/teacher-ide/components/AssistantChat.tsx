@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { TeacherAssistant } from '../useTeacherAssistant'
 import ChatBubble from './ChatBubble'
+import { VoiceDictationButton } from '../components/VoiceDictationButton'
 
 const SUGGESTIONS = [
   'Crea un programa amb 3 errors típics de bucles',
@@ -66,27 +67,35 @@ export default function AssistantChat({ assistant, room, hasCode }: AssistantCha
         </button>
       </div>
 
-      <div className="flex gap-2 p-3">
-        <textarea
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault()
-              submit(draft)
-            }
-          }}
-          rows={2}
-          placeholder="Escriu a l'assistent…"
-          className="flex-1 resize-none rounded-md border border-ide-border bg-ide-bg px-2 py-1.5 text-sm outline-none focus:border-ide-accent"
-        />
-        <button
-          onClick={() => submit(draft)}
-          disabled={!draft.trim() || waiting}
-          className="rounded-md bg-ide-accent px-3 text-sm font-medium text-white disabled:opacity-40"
-        >
-          Envia
-        </button>
+      <div className="flex flex-col gap-2 p-3">
+     <textarea
+         value={draft}
+         onChange={(event) => setDraft(event.target.value)}
+         onKeyDown={(event) => {
+           if (event.key === 'Enter' && !event.shiftKey) {
+             event.preventDefault()
+             submit(draft)
+           }
+         }}
+         rows={2}
+         placeholder="Escriu a l'assistent…"
+         className="w-full resize-none rounded-md border border-ide-border bg-ide-bg px-2 py-1.5 text-sm outline-none focus:border-ide-accent"
+     />
+        <div className="flex items-center justify-end gap-2">
+          <VoiceDictationButton
+              disabled={waiting}
+              onTranscript={(textoDictado) =>
+                  setDraft((prev) => (prev ? `${prev} ${textoDictado}` : textoDictado))
+              }
+          />
+          <button
+              onClick={() => submit(draft)}
+              disabled={!draft.trim() || waiting}
+              className="rounded-md bg-ide-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
+          >
+            Envia
+          </button>
+        </div>
       </div>
     </div>
   )
