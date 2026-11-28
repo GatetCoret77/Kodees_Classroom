@@ -38,6 +38,7 @@ conn.executescript(
         files TEXT NOT NULL,
         hints TEXT NOT NULL,
         expected_output TEXT,
+        test_cases TEXT,
         created_at TEXT DEFAULT (datetime('now'))
     );
 
@@ -50,3 +51,9 @@ conn.executescript(
     """
 )
 conn.commit()
+
+# Bases de datos creadas antes de que existieran las pruebas: se añade la columna
+_exercise_columns = {row["name"] for row in conn.execute("PRAGMA table_info(exercises)")}
+if "test_cases" not in _exercise_columns:
+    conn.execute("ALTER TABLE exercises ADD COLUMN test_cases TEXT")
+    conn.commit()

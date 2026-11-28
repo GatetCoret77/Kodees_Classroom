@@ -44,12 +44,42 @@ export interface AssistantReply {
 
 // --- Ejercicios y clasificación (espejo de models.py) ---
 
+/** Sustituye el valor de una variable de primer nivel del programa (p. ej. notes = [5, 5]) */
+export interface TestAssignment {
+  variable: string
+  /** Literal de Python, como texto */
+  value: string
+}
+
+/** Una prueba sin su resultado: es lo único que llega al alumno */
+export interface TestInput {
+  name: string
+  assignments: TestAssignment[]
+}
+
+export interface TestCase extends TestInput {
+  expectedOutput: string
+}
+
+export interface TestOutput {
+  output: string
+  /** El programa ha fallado o no ha acabado */
+  failed: boolean
+}
+
+export interface TestResult {
+  name: string
+  passed: boolean
+}
+
 /** Lo que recibe el alumno. Nunca incluye la salida esperada. */
 export interface Exercise {
   id: string
   title: string
   files: CodeFile[]
   hints: string[]
+  /** Pruebas que se ejecutan al comprobar (la primera son los datos del enunciado) */
+  tests: TestInput[]
 }
 
 /** Ejercicio actual visto por un alumno concreto */
@@ -70,6 +100,12 @@ export interface ExercisePublishPayload {
   files: CodeFile[]
   hints: string[]
   expectedOutput: string | null
+  testCases: TestCase[]
+}
+
+export interface TestCasesReply {
+  /** Pruebas extra propuestas por la IA, sin resultado */
+  tests: TestInput[]
 }
 
 export interface AttemptPayload {
@@ -78,12 +114,15 @@ export interface AttemptPayload {
   output: string
   /** El programa ha acabado con una excepción */
   failed: boolean
+  /** Una salida por prueba del ejercicio, en el mismo orden */
+  testOutputs: TestOutput[]
 }
 
 export interface AttemptResult {
   /** false si el ejercicio no tiene salida esperada y no se puede corregir solo */
   checked: boolean
   success: boolean
+  testResults: TestResult[]
 }
 
 export interface LeaderboardRow {
