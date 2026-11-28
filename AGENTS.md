@@ -93,6 +93,7 @@ KodeeClassroom/
    - **Todo texto que ve el usuario** (alumno o profesor) va en **castellano**: UI, mensajes de error que llegan a la pantalla, terminal, respuestas de reserva y lo que responde la IA.
    - **Los prompts de los agentes de IA** (los `.md` de `server/app/data/agents/` y la parte fija en código) van en **inglés**. El prompt pide a la IA que responda en castellano.
    - El código (identificadores) en **inglés**; los comentarios, en castellano.
+   - **Los agentes de programación** (Claude Code, Junie, Copilot…) **responden siempre en castellano** al equipo: explicaciones, resúmenes, preguntas y descripciones de PR. Los mensajes de commit siguen en inglés (ver *Git*).
 8. **No añadas dependencias** sin justificarlo en el resumen del cambio. Primero mira si ya hay algo instalado que sirva.
 
 ## Frontend (client/)
