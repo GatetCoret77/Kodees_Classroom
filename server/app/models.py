@@ -36,6 +36,25 @@ class ChatMessage(BaseModel):
     content: str = Field(min_length=1, max_length=4_000)
 
 
+class RoomChatJoinPayload(BaseModel):
+    room: str = Field(min_length=1, max_length=20)
+    name: str = Field(min_length=1, max_length=100)
+    role: Literal["student", "teacher"]
+
+
+class RoomChatSendPayload(BaseModel):
+    content: str = Field(min_length=1, max_length=500)
+
+
+class RoomChatMessage(BaseModel):
+    id: str
+    senderId: str
+    sender: str
+    role: Literal["student", "teacher"]
+    content: str
+    sentAt: str
+
+
 class AssistantRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=40)
     files: list[CodeFile] = Field(max_length=10)

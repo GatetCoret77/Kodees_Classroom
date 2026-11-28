@@ -5,6 +5,18 @@ Añadid una entrada por tarea relevante, con capturas si es posible.
 
 | Hora | Persona | Agente | Tarea | Resultado / notas |
 |------|---------|--------|-------|-------------------|
+| 2026-11-28 20:46 | — | Junie | Verificació del xat sense resposta | Una prova Socket.IO es connecta al port 3001 però `room-chat:send` acaba en timeout: PID 57116 va arrencar abans dels handlers actuals i sense `--reload`; les tres proves unitàries actuals passen. Cal reiniciar amb `npm run dev:server` |
+| 2026-11-28 20:40 | — | Junie | Diagnòstic del xat sense resposta | El proxy i el handshake Socket.IO funcionen, però el backend PID 57116 es va iniciar abans de l'última modificació de `realtime.py` i sense `--reload`; cal reiniciar-lo perquè carregui els handlers del xat |
+| 2026-11-28 20:29 | — | Junie | Xat en directe de classe amb avatar del professor i panell plegable | Afegit xat Socket.IO amb historial en memòria, validació de missatges i panell a l'esquerra de l'IDE i del tauler |
+| 2026-11-28 20:09 | — | Junie | Imatge de Kodee al pas del codi i selector d'avatar sense reflow | Kodee només es mostra abans del perfil; opcions d'avatar en una capa flotant que no canvia l'alçada del formulari |
+| 2026-11-28 20:07 | — | Junie | Retirada de la imatge KodeeClassroom de la portada | Eliminada la il·lustració i els seus adorns; formulari d’accés centrat |
+| 2026-11-28 20:04 | — | Junie | Simplificació del perfil d'alumnat | Avatar per defecte i selector ocult fins a prémer «Cambiar avatar»; el nom queda com a dada principal |
+| 2026-11-28 19:57 | — | Junie | Simplificació de la selecció de perfil i logotip per a fons fosc | Carrusel més destacat, nom i retorn discret; logotip PNG amb wordmark blanc per al tema fosc |
+| 2026-11-28 19:51 | — | Junie | Logotip JetBrains i selector circular de perfils | Afegit el logotip oficial enllaçat a JetBrains i un carrusel horitzontal d’avatars circulars amb navegació accessible |
+| 2026-11-28 19:49 | — | Junie | Presència de Kodee i acabat JetBrains a l’accés | Reutilitzada la il·lustració de Kodee amb un cor discret; portada equilibrada en dues zones i accent taronja subtil sobre el tema fosc i violeta |
+| 2026-11-28 19:45 | — | Junie | Redisseny del procés d’accés a l’aula | Accés d’alumnat en dos passos començant pel codi, acció per crear aula a la barra superior i interfície minimalista en negre i violeta |
+| 2026-11-28 19:39 | — | Junie | Selecció de perfils d’alumnat amb avatars | Afegit un selector d’un perfil entre set avatars, mantenint el flux d’entrada i el nom com a identificador de sessió |
+| 2026-11-28 18:40 | — | Junie | Diagnòstic de 404 en crear proves de l'exercici | La ruta existeix al codi local, però no a l'OpenAPI del backend actiu al port 3001; cal reiniciar el procés perquè carregui la versió actual |
 | 2026-11-28 18:36 | — | Junie | Simplificació de la portada i selector inicial de rol | Selector directe d’alumnat/professorat; formulari d’accés separat i estil amable per a l’aula |
 | 2026-11-28 18:28 | — | Junie | Redisseny lúdic de Kodee’s Classroom | Portada amb estil de vinyeta, colors de Kodee i entrada de classe més juganera; es mantenen els accessos d’alumnat i professorat |
 | 2026-11-28 18:08 | — | Junie | Redisseny visual de la portada amb referència a webs de JetBrains | Portada amb estil de producte, accents taronja i entrada d’aula més clara; es preserven els fluxos d’alumnat i professorat |

@@ -29,6 +29,17 @@ export interface ChatMessage {
   content: string
 }
 
+export type RoomChatRole = 'student' | 'teacher'
+
+export interface RoomChatMessage {
+  id: string
+  senderId: string
+  sender: string
+  role: RoomChatRole
+  content: string
+  sentAt: string
+}
+
 export interface CodeError {
   file: string
   line: number
@@ -135,6 +146,8 @@ export interface LeaderboardRow {
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
   'student:join': (p: { room: string; name: string }) => void
+  'room-chat:join': (p: { room: string; name: string; role: RoomChatRole }) => void
+  'room-chat:send': (p: { content: string }, ack: (r: { sent: boolean }) => void) => void
   // hintsUsed = total de pistas abiertas en el problema (no la posición de la última)
   'hint:reveal': (p: { levelId: string; hintsUsed: number }) => void
   'exercise:publish': (p: ExercisePublishPayload, ack: (r: { exerciseId: string }) => void) => void
@@ -145,6 +158,8 @@ export interface ClientToServer {
 
 export interface ServerToClient {
   'room:state': (p: { room: string; students: StudentState[] }) => void
+  'room-chat:history': (p: { messages: RoomChatMessage[] }) => void
+  'room-chat:message': (p: RoomChatMessage) => void
   'exercise:assigned': (p: Exercise) => void
   'leaderboard:show': (p: { rows: LeaderboardRow[] }) => void
 }
