@@ -1,59 +1,77 @@
-import sqlite3
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
 
 from .config import settings
 
-conn = sqlite3.connect(settings.db_path, check_same_thread=False)
-conn.row_factory = sqlite3.Row
-conn.execute("PRAGMA journal_mode = WAL")
+# Esquema de PostgreSQL (Tiger Data). files, hints y test_cases van en JSON como texto.
+SCHEMA = """
+-- Cada intento de un alumno queda registrado: es la "memoria" del agente de diagnóstico.
+CREATE TABLE IF NOT EXISTS attempts (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    room TEXT NOT NULL,
+    student TEXT NOT NULL,
+    level_id TEXT NOT NULL,
+    program TEXT NOT NULL,
+    success BOOLEAN NOT NULL,
+    misconception TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS attempts_room_student ON attempts (room, student, level_id);
 
-# Cada intento de un alumno queda registrado: es la "memoria" del agente de diagnóstico.
-conn.executescript(
-    """
-    CREATE TABLE IF NOT EXISTS attempts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        room TEXT NOT NULL,
-        student TEXT NOT NULL,
-        level_id TEXT NOT NULL,
-        program TEXT NOT NULL,
-        success INTEGER NOT NULL,
-        misconception TEXT,
-        created_at TEXT DEFAULT (datetime('now'))
-    );
+-- Pistas abiertas por cada alumno en cada problema.
+CREATE TABLE IF NOT EXISTS hint_usage (
+    room TEXT NOT NULL,
+    student TEXT NOT NULL,
+    level_id TEXT NOT NULL,
+    hints_used INTEGER NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (room, student, level_id)
+);
 
-    -- Pistas abiertas por cada alumno en cada problema.
-    CREATE TABLE IF NOT EXISTS hint_usage (
-        room TEXT NOT NULL,
-        student TEXT NOT NULL,
-        level_id TEXT NOT NULL,
-        hints_used INTEGER NOT NULL,
-        updated_at TEXT DEFAULT (datetime('now')),
-        PRIMARY KEY (room, student, level_id)
-    );
+-- Ejercicios que el profesor envía a la clase.
+CREATE TABLE IF NOT EXISTS exercises (
+    id TEXT PRIMARY KEY,
+    room TEXT NOT NULL,
+    title TEXT NOT NULL,
+    files TEXT NOT NULL,
+    hints TEXT NOT NULL,
+    expected_output TEXT,
+    test_cases TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS exercises_room_created ON exercises (room, created_at DESC);
 
-    -- Ejercicios que el profesor envía a la clase. files y hints van en JSON.
-    CREATE TABLE IF NOT EXISTS exercises (
-        id TEXT PRIMARY KEY,
-        room TEXT NOT NULL,
-        title TEXT NOT NULL,
-        files TEXT NOT NULL,
-        hints TEXT NOT NULL,
-        expected_output TEXT,
-        test_cases TEXT,
-        created_at TEXT DEFAULT (datetime('now'))
-    );
+-- Alumnos que han entrado alguna vez en la sala (para la clasificación).
+CREATE TABLE IF NOT EXISTS room_students (
+    room TEXT NOT NULL,
+    student TEXT NOT NULL,
+    PRIMARY KEY (room, student)
+);
+"""
 
-    -- Alumnos que han entrado alguna vez en la sala (para la clasificación).
-    CREATE TABLE IF NOT EXISTS room_students (
-        room TEXT NOT NULL,
-        student TEXT NOT NULL,
-        PRIMARY KEY (room, student)
-    );
-    """
+# La base de datos está en la nube y cada viaje cuesta latencia, así que:
+# - pool asíncrono para no bloquear el servidor mientras espera una consulta;
+# - conexiones ya abiertas desde el arranque (abrir una nueva cuesta varios viajes: TLS y login);
+# - sin comprobar la conexión en cada uso (sería otro viaje): las que llevan más de un minuto
+#   inactivas se renuevan en segundo plano, antes de que el servidor las cierre;
+# - autocommit: cada operación es una sola sentencia, así no hay un viaje extra para el COMMIT.
+pool = AsyncConnectionPool(
+    settings.database_url,
+    open=False,
+    min_size=4,
+    max_size=10,
+    max_idle=60,
+    kwargs={"row_factory": dict_row, "autocommit": True},
 )
-conn.commit()
 
-# Bases de datos creadas antes de que existieran las pruebas: se añade la columna
-_exercise_columns = {row["name"] for row in conn.execute("PRAGMA table_info(exercises)")}
-if "test_cases" not in _exercise_columns:
-    conn.execute("ALTER TABLE exercises ADD COLUMN test_cases TEXT")
-    conn.commit()
+
+async def open_database() -> None:
+    if not settings.database_url:
+        raise RuntimeError("Falta DATABASE_URL al .env (la cadena de connexió de Tiger Data)")
+    await pool.open(wait=True, timeout=15)
+    async with pool.connection() as conn:
+        await conn.execute(SCHEMA)
+
+
+async def close_database() -> None:
+    await pool.close()

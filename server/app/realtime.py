@@ -31,7 +31,7 @@ async def broadcast_room(room: str) -> None:
 
 
 async def emit_leaderboard(room: str, to: str) -> None:
-    rows = [row.model_dump() for row in get_leaderboard(room)]
+    rows = [row.model_dump() for row in await get_leaderboard(room)]
     await sio.emit("leaderboard:show", {"rows": rows}, room=to)
 
 
@@ -53,13 +53,13 @@ async def teacher_join(sid: str, data: dict) -> None:
 async def student_join(sid: str, data: dict) -> None:
     room, name = data["room"], data["name"]
     await sio.enter_room(sid, f"student:{room}")
-    exercise_id = get_current_exercise(room).id
+    exercise_id = (await get_current_exercise(room)).id
     # Si recarga la página después de resolverlo, el profesor lo sigue viendo como resuelto
-    status = "solved" if has_solved(room, name, exercise_id) else "idle"
+    status = "solved" if await has_solved(room, name, exercise_id) else "idle"
     rooms.setdefault(room, {})[sid] = StudentState(
         id=sid, name=name, levelId=exercise_id, status=status
     )
-    register_student(room, name)
+    await register_student(room, name)
     await sio.save_session(sid, {"room": room})
     if room in leaderboard_revealed:
         await emit_leaderboard(room, to=sid)
@@ -74,14 +74,16 @@ async def hint_reveal(sid: str, data: dict) -> None:
         return
     room, student = found
     student.levelId = payload.levelId
-    student.hintsUsed = record_hints_used(room, student.name, payload.levelId, payload.hintsUsed)
+    student.hintsUsed = await record_hints_used(
+        room, student.name, payload.levelId, payload.hintsUsed
+    )
     await broadcast_room(room)
 
 
 @sio.on("exercise:publish")
 async def exercise_publish(sid: str, data: dict) -> dict:
     payload = ExercisePublishPayload.model_validate(data)
-    exercise = create_exercise(payload)
+    exercise = await create_exercise(payload)
     leaderboard_revealed.discard(payload.room)
     for student in rooms.get(payload.room, {}).values():
         student.levelId, student.status, student.attempts, student.hintsUsed = (
@@ -100,7 +102,7 @@ async def exercise_attempt(sid: str, data: dict) -> dict:
     if found is None:
         return {"checked": False, "success": False}
     room, student = found
-    result = check_attempt(
+    result = await check_attempt(
         room,
         student.name,
         payload.exerciseId,
