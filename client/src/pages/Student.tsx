@@ -30,7 +30,9 @@ export default function Student() {
         )}
         onCheck={session.check}
         solved={session.solved}
-        editorOverlay={session.solved && <WaitingForTeacher />}
+        editorOverlay={
+          (session.waitingForExercise && <WaitingForTeacher firstExercise />) || (session.solved && <WaitingForTeacher />)
+        }
         renderSidePanel={(controls) => (
           <TutorPanel
             exerciseId={session.exercise?.id ?? null}

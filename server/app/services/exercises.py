@@ -17,10 +17,6 @@ from ..models import (
 )
 from .levels import load_level
 
-# Ejercicio que ve la clase hasta que el profesor envía uno propio
-DEFAULT_LEVEL_ID = "average"
-
-
 async def create_exercise(payload: ExercisePublishPayload) -> ExerciseDefinition:
     exercise = ExerciseDefinition(
         id=uuid.uuid4().hex[:8],
@@ -47,18 +43,15 @@ async def create_exercise(payload: ExercisePublishPayload) -> ExerciseDefinition
     return exercise
 
 
-async def get_current_exercise(room: str) -> ExerciseDefinition:
-    """El último ejercicio enviado a la sala o, si no hay ninguno, el de bienvenida."""
+async def get_current_exercise(room: str) -> ExerciseDefinition | None:
+    """El último ejercicio enviado a la sala. None si el profesor aún no ha enviado ninguno:
+    el alumno espera (no hay ejercicio por defecto)."""
     async with pool.connection() as conn:
         cursor = await conn.execute(
             "SELECT * FROM exercises WHERE room = %s ORDER BY created_at DESC LIMIT 1", (room,)
         )
         row = await cursor.fetchone()
-    if row is None:
-        default = load_level(DEFAULT_LEVEL_ID)
-        assert default is not None, "Falta data/levels/average.json"
-        return default
-    return _row_to_exercise(row)
+    return _row_to_exercise(row) if row else None
 
 
 async def find_exercise(exercise_id: str) -> ExerciseDefinition | None:

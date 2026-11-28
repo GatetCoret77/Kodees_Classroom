@@ -1,8 +1,27 @@
 import { useState } from 'react'
 
-/** Aviso después de resolver: el alumno espera el siguiente ejercicio y presta atención. */
-export default function WaitingForTeacher() {
+interface WaitingForTeacherProps {
+  /** Aún no ha llegado ningún ejercicio (recién entrado): no hay código que revisar */
+  firstExercise?: boolean
+}
+
+const MESSAGES = {
+  solved: {
+    icon: '🎉',
+    title: 'Exercici resolt!',
+    text: "Molt bé! Ara estigues atent/a: el professor enviarà el següent exercici d'aquí a poc.",
+  },
+  first: {
+    icon: '⏳',
+    title: 'Esperant el professor',
+    text: "Ja ets a la sala! Estigues atent/a: el professor enviarà l'exercici d'aquí a poc.",
+  },
+}
+
+/** Aviso mientras el alumno espera un ejercicio: al entrar o después de resolver uno. */
+export default function WaitingForTeacher({ firstExercise = false }: WaitingForTeacherProps) {
   const [collapsed, setCollapsed] = useState(false)
+  const message = firstExercise ? MESSAGES.first : MESSAGES.solved
 
   if (collapsed) {
     return (
@@ -21,12 +40,10 @@ export default function WaitingForTeacher() {
     <div role="status" className="absolute inset-0 z-30 flex items-center justify-center bg-ide-bg/80 p-6 backdrop-blur-sm">
       <div className="max-w-md rounded-2xl border border-ide-success/50 bg-ide-panel p-8 text-center shadow-2xl animate-pet-pop">
         <p className="mb-2 text-5xl" aria-hidden="true">
-          🎉
+          {message.icon}
         </p>
-        <h2 className="mb-2 text-2xl font-bold text-ide-success">Exercici resolt!</h2>
-        <p className="mb-6 text-ide-text">
-          Molt bé! Ara estigues atent/a: el professor enviarà el següent exercici d'aquí a poc.
-        </p>
+        <h2 className="mb-2 text-2xl font-bold text-ide-success">{message.title}</h2>
+        <p className="mb-6 text-ide-text">{message.text}</p>
         <p className="mb-6 flex items-center justify-center gap-2 text-sm text-ide-muted">
           <span className="flex gap-1" aria-hidden="true">
             <span className="h-2 w-2 animate-bounce rounded-full bg-ide-accent [animation-delay:-0.3s]" />
@@ -35,9 +52,11 @@ export default function WaitingForTeacher() {
           </span>
           Esperant el professor i la resta de l'aula
         </p>
-        <button onClick={() => setCollapsed(true)} className="text-sm text-ide-muted underline hover:text-ide-text">
-          Veure el meu codi
-        </button>
+        {!firstExercise && (
+          <button onClick={() => setCollapsed(true)} className="text-sm text-ide-muted underline hover:text-ide-text">
+            Veure el meu codi
+          </button>
+        )}
       </div>
     </div>
   )
