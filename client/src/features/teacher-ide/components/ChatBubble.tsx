@@ -13,11 +13,11 @@ export default function ChatBubble({ entry }: ChatBubbleProps) {
     <li className="mr-4 space-y-2 rounded-lg bg-ide-bg px-3 py-2 text-sm leading-relaxed">
       <p className={entry.failed ? 'text-ide-error' : undefined}>{entry.content}</p>
       {entry.changedFiles && entry.changedFiles.length > 0 && (
-        <p className="text-xs text-ide-success">✓ Código actualizado: {entry.changedFiles.join(', ')}</p>
+        <p className="text-xs text-ide-success">✓ Codi actualitzat: {entry.changedFiles.join(', ')}</p>
       )}
       {entry.publishedHints && entry.publishedHints.length > 0 && (
         <div className="border-t border-ide-border pt-2 text-xs">
-          <p className="mb-1 font-semibold text-ide-muted">Pistas que verán los alumnos:</p>
+          <p className="mb-1 font-semibold text-ide-muted">Pistes que veuran els alumnes:</p>
           <ol className="list-decimal space-y-1 pl-4 text-ide-muted">
             {entry.publishedHints.map((hint) => (
               <li key={hint}>{hint}</li>

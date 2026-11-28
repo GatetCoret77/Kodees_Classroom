@@ -63,6 +63,9 @@ def check_attempt(
     exercise = find_exercise(exercise_id)
     if exercise is None or exercise.expected_output is None:
         return AttemptResult(checked=False, success=False)
+    # Ya resuelto: no se vuelve a corregir ni suma intentos
+    if has_solved(room, student, exercise_id):
+        return AttemptResult(checked=True, success=True)
     success = not failed and normalize_output(output) == normalize_output(exercise.expected_output)
     conn.execute(
         "INSERT INTO attempts (room, student, level_id, program, success) VALUES (?, ?, ?, ?, ?)",
@@ -70,6 +73,14 @@ def check_attempt(
     )
     conn.commit()
     return AttemptResult(checked=True, success=success)
+
+
+def has_solved(room: str, student: str, exercise_id: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM attempts WHERE room = ? AND student = ? AND level_id = ? AND success = 1",
+        (room, student, exercise_id),
+    ).fetchone()
+    return row is not None
 
 
 def normalize_output(text: str) -> str:

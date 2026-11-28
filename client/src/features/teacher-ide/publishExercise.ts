@@ -34,7 +34,7 @@ async function prepareExercise(files: CodeFile[]): Promise<ExercisePrepareReply>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ files }),
   })
-  if (!response.ok) throw new Error(`No se ha podido preparar el ejercicio (${response.status})`)
+  if (!response.ok) throw new Error(`No s'ha pogut preparar l'exercici (${response.status})`)
   return response.json() as Promise<ExercisePrepareReply>
 }
 
@@ -43,7 +43,7 @@ async function runSolution(files: CodeFile[]): Promise<string> {
   let stdout = ''
   const outcome = await pythonRunner.run(files, entry, { onStdout: (text) => (stdout += text), onStderr: () => {} })
   if (outcome.status !== 'ok') {
-    throw new Error('La versión corregida que ha generado la IA no se ejecuta bien. Vuelve a intentarlo.')
+    throw new Error("La versió corregida que ha generat la IA no s'executa bé. Torna-ho a provar.")
   }
   return stdout
 }

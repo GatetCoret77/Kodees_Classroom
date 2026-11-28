@@ -52,6 +52,11 @@ export interface Exercise {
   hints: string[]
 }
 
+/** Ejercicio actual visto por un alumno concreto */
+export interface StudentExercise extends Exercise {
+  solved: boolean
+}
+
 export interface ExercisePrepareReply {
   title: string
   hints: string[]

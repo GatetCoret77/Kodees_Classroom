@@ -5,6 +5,11 @@
     "code": "python main.py"
   },
   {
+    "question": "Com sé si ja he resolt l'exercici?",
+    "answer": "Prem el botó verd ✓ Comprovar, a dalt a la dreta de l'editor. Executa el programa i et diu si ja està corregit del tot o encara no. Executar-lo a la terminal no compta: només compten les comprovacions.",
+    "code": null
+  },
+  {
     "question": "Com faig servir print() per trobar errors?",
     "answer": "Si no saps què està passant, mostra el valor de les variables mentre el programa s'executa. Així pots comparar el que val de veritat amb el que tu esperaves. Quan ho hagis trobat, esborra els print() que ja no necessitis.",
     "code": "comptador = 0\nfor paraula in paraules:\n    comptador = comptador + 1\n    print(\"comptador val:\", comptador)"

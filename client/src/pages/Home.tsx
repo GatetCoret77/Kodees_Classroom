@@ -13,10 +13,10 @@ export default function Home() {
       <h1 className="text-center text-4xl font-bold">Kodee Classroom</h1>
 
       <section className="rounded-2xl bg-white p-6 shadow">
-        <h2 className="mb-3 font-semibold">Soy alumno/a</h2>
-        <input className="mb-2 w-full rounded-lg border p-2 uppercase" placeholder="Código de sala"
+        <h2 className="mb-3 font-semibold">Sóc alumne/a</h2>
+        <input className="mb-2 w-full rounded-lg border p-2 uppercase" placeholder="Codi de la sala"
           value={room} onChange={(e) => setRoom(e.target.value.toUpperCase())} />
-        <input className="mb-3 w-full rounded-lg border p-2" placeholder="Tu nombre"
+        <input className="mb-3 w-full rounded-lg border p-2" placeholder="El teu nom"
           value={name} onChange={(e) => setName(e.target.value)} />
         <button disabled={!room || !name}
           onClick={() => nav(`/student?room=${room}&name=${encodeURIComponent(name)}`)}
@@ -26,7 +26,7 @@ export default function Home() {
       </section>
 
       <button onClick={newRoom} className="rounded-lg border border-slate-300 p-2 font-semibold">
-        Soy profesor/a → crear sala
+        Sóc professor/a → crea una sala
       </button>
     </main>
   )

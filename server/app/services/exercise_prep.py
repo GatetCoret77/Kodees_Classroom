@@ -53,6 +53,6 @@ async def prepare_exercise(files: list[CodeFile]) -> ExercisePrepareReply:
         raise AssistantUnavailableError(str(error)) from error
     draft = response.output_parsed
     if draft is None:
-        raise AssistantUnavailableError("El modelo no ha devuelto una respuesta válida")
+        raise AssistantUnavailableError("El model no ha retornat una resposta vàlida")
     solution = [CodeFile(name=file.name, content=file.content) for file in draft.solution_files]
     return ExercisePrepareReply(title=draft.title, hints=draft.hints, solutionFiles=solution)

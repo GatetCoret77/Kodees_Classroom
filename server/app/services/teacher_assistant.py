@@ -30,7 +30,8 @@ En los dos casos, pon en `errors` cada error del código resultante: fichero, n�
 (empezando por 1), el texto exacto de esa línea en `line_text` y una explicación breve para el
 profesor. Si no hay errores, `errors` vacío.
 
-En `reply` contesta en el idioma del profesor, en 3 frases como mucho y sin repetir el código.
+Escribe en catalán `reply` y las explicaciones de `errors`. En `reply` usa 3 frases como mucho
+y no repitas el código.
 """
 
 
@@ -74,7 +75,7 @@ async def ask_teacher_assistant(request: AssistantRequest) -> AssistantReply:
         raise AssistantUnavailableError(str(error)) from error
     draft = response.output_parsed
     if draft is None:
-        raise AssistantUnavailableError("El modelo no ha devuelto una respuesta válida")
+        raise AssistantUnavailableError("El model no ha retornat una resposta vàlida")
     new_files = [CodeFile(name=file.name, content=file.content) for file in draft.files]
     errors = [resolve_error(error, new_files or request.files) for error in draft.errors]
     return AssistantReply(reply=draft.reply, files=new_files, errors=errors)
