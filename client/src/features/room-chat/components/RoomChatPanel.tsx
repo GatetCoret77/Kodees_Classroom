@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import teacherImage from '../../../../../assets/images/Teacher.jpg'
 import type { RoomChatRole } from '../../../types'
+import { CHAT_EMOJIS, parseChatContent } from '../emojis'
 import { useRoomChat } from '../useRoomChat'
 
 interface RoomChatPanelProps {
@@ -17,7 +18,9 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
   const { messages, clientId, error, send } = useRoomChat(room, name, role)
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false)
   const bottomRef = useRef<HTMLLIElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -29,6 +32,12 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
     setSending(true)
     if (await send(draft)) setDraft('')
     setSending(false)
+  }
+
+  const insertEmoji = (token: string) => {
+    setDraft((current) => current.length + token.length <= 500 ? `${current}${token}` : current)
+    setEmojiPickerOpen(false)
+    textareaRef.current?.focus()
   }
 
   if (minimized) {
@@ -95,7 +104,21 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
                       {TIME_FORMAT.format(new Date(message.sentAt))}
                     </time>
                   </div>
-                  <p className="whitespace-pre-wrap break-words text-sm">{message.content}</p>
+                  <p className="whitespace-pre-wrap break-words text-sm">
+                    {parseChatContent(message.content).map((segment, index) =>
+                      segment.type === 'emoji' ? (
+                        <img
+                          key={`${segment.emoji.token}-${index}`}
+                          src={segment.emoji.image}
+                          alt={segment.emoji.label}
+                          title={segment.emoji.label}
+                          className="inline-block size-8 align-[-0.4em] object-contain [filter:drop-shadow(1px_0_0_rgba(255,255,255,0.9))_drop-shadow(-1px_0_0_rgba(255,255,255,0.9))_drop-shadow(0_1px_0_rgba(255,255,255,0.9))_drop-shadow(0_-1px_0_rgba(255,255,255,0.9))]"
+                        />
+                      ) : (
+                        <span key={`text-${index}`}>{segment.value}</span>
+                      ),
+                    )}
+                  </p>
                 </article>
               </li>
             )
@@ -104,10 +127,38 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
         <li ref={bottomRef} aria-hidden="true" className="list-none" />
       </ol>
 
-      <form onSubmit={(event) => void handleSubmit(event)} className="shrink-0 border-t border-ide-border p-3">
+      <form onSubmit={(event) => void handleSubmit(event)} className="relative shrink-0 border-t border-ide-border p-3">
         {error && <p role="alert" className="mb-2 text-xs text-ide-error">{error}</p>}
+        {emojiPickerOpen && (
+          <div
+            id="room-chat-emoji-picker"
+            role="group"
+            aria-label="Emoticones de Kodee"
+            className="absolute bottom-full left-3 right-3 z-10 mb-2 max-h-56 overflow-y-auto rounded-2xl border border-ide-border bg-ide-panel p-2 shadow-xl"
+          >
+            <div className="grid grid-cols-5 gap-1">
+              {CHAT_EMOJIS.map((emoji) => (
+                <button
+                  key={emoji.token}
+                  type="button"
+                  onClick={() => insertEmoji(emoji.token)}
+                  aria-label={`Insereix ${emoji.label.toLowerCase()}`}
+                  title={emoji.label}
+                  className="grid aspect-square place-items-center rounded-xl transition hover:bg-ide-hover focus-visible:outline-2 focus-visible:outline-ide-accent"
+                >
+                  <img
+                    src={emoji.image}
+                    alt=""
+                    className="size-10 object-contain [filter:drop-shadow(1px_0_0_rgba(255,255,255,0.9))_drop-shadow(-1px_0_0_rgba(255,255,255,0.9))_drop-shadow(0_1px_0_rgba(255,255,255,0.9))_drop-shadow(0_-1px_0_rgba(255,255,255,0.9))]"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="flex items-end gap-2">
           <textarea
+            ref={textareaRef}
             aria-label="Escriu un missatge per a la classe"
             maxLength={500}
             rows={2}
@@ -120,13 +171,24 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
               event.currentTarget.form?.requestSubmit()
             }}
             placeholder="Escriu un missatge..."
-            className="min-h-12 min-w-0 flex-1 resize-none rounded-lg border border-ide-border bg-ide-bg px-3 py-2 text-sm text-ide-text outline-none placeholder:text-ide-muted focus:border-ide-accent"
+            className="h-12 min-h-12 min-w-0 flex-1 resize-none rounded-lg border border-ide-border bg-ide-bg px-3 py-1.5 text-sm text-ide-text outline-none placeholder:text-ide-muted focus:border-ide-accent"
           />
+          <button
+            type="button"
+            onClick={() => setEmojiPickerOpen((open) => !open)}
+            aria-label={emojiPickerOpen ? 'Tanca les emoticones' : 'Obre les emoticones'}
+            aria-expanded={emojiPickerOpen}
+            aria-controls={emojiPickerOpen ? 'room-chat-emoji-picker' : undefined}
+            title="Emoticones de Kodee"
+            className="grid size-12 shrink-0 place-items-center rounded-lg border border-ide-border text-xl text-ide-text transition hover:bg-ide-hover focus-visible:outline-2 focus-visible:outline-ide-accent"
+          >
+            <span aria-hidden="true">☺</span>
+          </button>
           <button
             type="submit"
             disabled={!draft.trim() || sending}
             aria-label="Envia el missatge"
-            className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#7952df] text-white transition hover:bg-[#8967e7] disabled:cursor-not-allowed disabled:opacity-50"
+            className="grid size-12 shrink-0 place-items-center rounded-lg bg-[#7952df] text-white transition hover:bg-[#8967e7] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="m22 2-7 20-4-9-9-4Z" />

@@ -58,10 +58,11 @@ export default function TerminalPanel({ onCommand, onInterrupt, onReady }: Termi
 
   return (
     <div className="flex h-full flex-col bg-ide-bg">
-      <div className="flex h-8 shrink-0 items-center border-y border-ide-border bg-ide-panel px-3 text-xs font-semibold uppercase tracking-wide text-ide-muted">
+      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-ide-border/70 bg-ide-panel px-4 text-sm font-semibold text-ide-text">
+        <span aria-hidden="true" className="size-2 rounded-full bg-ide-success" />
         Terminal
       </div>
-      <div ref={containerRef} className="min-h-0 flex-1 px-2 pt-1" />
+      <div ref={containerRef} className="min-h-0 flex-1 px-4 py-3" />
     </div>
   )
 }

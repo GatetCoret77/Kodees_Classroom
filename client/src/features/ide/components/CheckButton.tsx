@@ -19,7 +19,7 @@ export default function CheckButton({ checking, solved, verdict, onCheck }: Chec
   return (
     <div className="flex items-center gap-2 px-2">
       {verdict && !checking && !solved && (
-        <span role="status" className={`rounded px-2 py-0.5 text-xs font-semibold ${VERDICT_STYLES[verdict].className}`}>
+        <span role="status" className={`rounded-full px-3 py-1 text-xs font-semibold ${VERDICT_STYLES[verdict].className}`}>
           {VERDICT_STYLES[verdict].label}
         </span>
       )}
@@ -27,7 +27,7 @@ export default function CheckButton({ checking, solved, verdict, onCheck }: Chec
         onClick={onCheck}
         disabled={checking || solved}
         title={solved ? 'Ja has resolt aquest exercici' : 'Executa el programa i comprova si ja està corregit del tot'}
-        className="rounded-md bg-ide-success px-3 py-1 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50"
+        className="rounded-xl bg-ide-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ide-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
         {solved ? '✓ Resolt' : checking ? 'Comprovant…' : '✓ Comprovar'}
       </button>

@@ -51,14 +51,14 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
           className="w-56 shrink-0 object-contain sm:w-64 lg:w-[420px]"
         />
       )}
-      <section aria-labelledby="join-room-title" className="w-full max-w-[520px] rounded-2xl border border-white/10 bg-[#18151f] p-6 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.9)] sm:p-10">
+      <section aria-labelledby="join-room-title" className="w-full max-w-[520px] rounded-3xl border border-ide-border/80 bg-ide-panel p-6 shadow-[0_12px_30px_rgba(0,0,0,0.22)] sm:p-10">
         {step === 'code' ? (
           <>
             <div role="group" className="mb-9 flex items-center justify-between" aria-label="Pas 1 de 2">
-              <span className="font-mono text-xs font-medium tracking-wide text-[#a5a0ad]">01 <span className="text-[#625d69]">/ 02</span></span>
+              <span className="font-mono text-xs font-medium tracking-wide text-ide-muted">01 <span className="text-ide-muted/60">/ 02</span></span>
               <div className="flex gap-1.5" aria-hidden="true">
-                <span className="h-1 w-7 rounded-full bg-[#9b7af0]" />
-                <span className="h-1 w-7 rounded-full bg-white/20" />
+                <span className="h-1 w-7 rounded-full bg-ide-accent" />
+                <span className="h-1 w-7 rounded-full bg-ide-border" />
               </div>
             </div>
             <h1 id="join-room-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Codi de classe</h1>
@@ -69,7 +69,7 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
                 required
                 autoFocus
                 autoComplete="off"
-                className="h-[62px] w-full rounded-xl border border-white/15 bg-[#100e14] px-5 text-center font-mono text-xl font-semibold uppercase tracking-[0.24em] text-white outline-none transition placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-[#77717f] focus:border-[#9b7af0] focus:ring-4 focus:ring-[#7952df]/20"
+                className="h-[62px] w-full rounded-2xl border border-ide-border bg-ide-bg px-5 text-center font-mono text-xl font-semibold uppercase tracking-[0.24em] text-ide-text outline-none transition placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ide-muted focus:border-ide-accent focus:ring-4 focus:ring-ide-accent/20"
                 placeholder="Introdueix el codi"
                 value={room}
                 onChange={(event) => setRoom(event.target.value.toUpperCase())}
@@ -77,7 +77,7 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
               <button
                 type="submit"
                 disabled={!room.trim()}
-                className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-[#7952df] px-5 text-sm font-semibold text-white transition hover:bg-[#8967e7] disabled:cursor-not-allowed disabled:bg-[#413552] disabled:text-[#aaa3b5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b59df5]"
+                className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-ide-accent px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-ide-hover disabled:text-ide-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
               >
                 Continua
               </button>
@@ -91,7 +91,7 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
                 aria-label="Torna al codi de classe"
                 title="Torna al codi de classe"
                 onClick={() => setStep('code')}
-                className="grid size-8 place-items-center rounded-full text-[#aaa4b2] transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b59df5]"
+                className="grid size-8 place-items-center rounded-full text-ide-muted transition hover:bg-ide-hover hover:text-ide-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ide-accent"
               >
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="m18 6-12 12M6 6l12 12" />
@@ -101,7 +101,7 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
             <h1 id="join-room-title" className="sr-only">El teu perfil</h1>
             <form onSubmit={handleProfileSubmit}>
               <div className="relative mb-6 flex flex-col items-center">
-                <span className="grid size-16 place-items-center rounded-full border border-white/10 bg-[#100e14]">
+                <span className="grid size-16 place-items-center rounded-full border border-ide-border bg-ide-bg">
                   <img src={selectedProfile} alt="" className="size-12 object-contain" />
                 </span>
                 <button
@@ -109,14 +109,14 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
                   aria-expanded={isAvatarPickerOpen}
                   aria-controls="student-profile-list"
                   onClick={() => setIsAvatarPickerOpen((open) => !open)}
-                  className="mt-2 rounded-sm text-sm font-medium text-[#b59df5] transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b59df5]"
+                  className="mt-2 rounded-sm text-sm font-medium text-ide-accent transition hover:text-ide-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
                 >
                   Cambiar avatar
                 </button>
                 <fieldset
                   id="student-profile-list"
                   hidden={!isAvatarPickerOpen}
-                  className="absolute left-1/2 top-full z-20 mt-2 w-max -translate-x-1/2 rounded-xl border border-white/10 bg-[#18151f] p-3 shadow-xl"
+                  className="absolute left-1/2 top-full z-20 mt-2 w-max -translate-x-1/2 rounded-2xl border border-ide-border bg-ide-panel p-3 shadow-xl"
                 >
                   <legend className="sr-only">Tria un avatar</legend>
                   <div role="radiogroup" aria-label="Avatares disponibles" className="grid grid-cols-4 gap-2">
@@ -135,10 +135,10 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
                           className="peer sr-only"
                         />
                         <span
-                          className={`grid size-12 place-items-center rounded-full border transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#b59df5] ${
+                          className={`grid size-12 place-items-center rounded-full border transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ide-accent ${
                             selectedProfile === profile.image
-                              ? 'border-[#9b7af0] bg-[#7952df]/20 ring-2 ring-[#9b7af0]/40'
-                              : 'border-white/10 bg-[#100e14] group-hover:border-white/30'
+                              ? 'border-ide-accent bg-ide-accent/20 ring-2 ring-ide-accent/40'
+                              : 'border-ide-border bg-ide-bg group-hover:border-ide-muted'
                           }`}
                         >
                           <img src={profile.image} alt="" className="size-9 object-contain transition-transform group-hover:scale-105" />
@@ -149,13 +149,13 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
                 </fieldset>
               </div>
 
-              <label htmlFor="student-name" className="mb-2 block text-sm font-medium text-[#d3cfda]">El teu nom</label>
+              <label htmlFor="student-name" className="mb-2 block text-sm font-medium text-ide-text">El teu nom</label>
               <input
                 id="student-name"
                 required
                 autoFocus
                 autoComplete="given-name"
-                className="h-12 w-full rounded-xl border border-white/15 bg-[#100e14] px-4 text-sm text-white outline-none transition placeholder:text-[#77717f] focus:border-[#9b7af0] focus:ring-4 focus:ring-[#7952df]/20"
+                className="h-12 w-full rounded-xl border border-ide-border bg-ide-bg px-4 text-sm text-ide-text outline-none transition placeholder:text-ide-muted focus:border-ide-accent focus:ring-4 focus:ring-ide-accent/20"
                 placeholder="Escriu el teu nom"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -164,7 +164,7 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
               <button
                 type="submit"
                 disabled={!name.trim() || !selectedProfile}
-                className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[#7952df] px-5 text-sm font-semibold text-white transition hover:bg-[#8967e7] disabled:cursor-not-allowed disabled:bg-[#413552] disabled:text-[#aaa3b5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b59df5]"
+                className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-ide-accent px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-ide-hover disabled:text-ide-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
               >
                 Entrar a classe
               </button>
