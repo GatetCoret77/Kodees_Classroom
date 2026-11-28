@@ -20,7 +20,7 @@ export default function QuizPlay() {
     <PlayControl
       quizId={quizId}
       room={room}
-      renderChat={(controls) => <RoomChatPanel room={room} name="Professor" role="teacher" {...controls} />}
+      renderChat={(controls) => <RoomChatPanel room={room} name="Profesor" role="teacher" {...controls} />}
     />
   )
 }

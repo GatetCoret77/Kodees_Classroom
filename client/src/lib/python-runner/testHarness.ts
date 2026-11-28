@@ -19,7 +19,7 @@ for _node in _tree.body:
         _node.value = ast.parse(_overrides.pop(_target.id), mode="eval").body
 
 if _overrides:
-    raise NameError("No s'ha trobat la variable: " + ", ".join(_overrides))
+    raise NameError("No se ha encontrado la variable: " + ", ".join(_overrides))
 exec(compile(ast.fix_missing_locations(_tree), _path, "exec"), {"__name__": "__main__"})
 `
 

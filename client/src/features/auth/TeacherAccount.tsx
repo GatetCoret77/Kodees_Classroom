@@ -12,12 +12,12 @@ function Auth0Account() {
 
   return (
     <p className="text-center text-sm text-slate-500">
-      Sessió iniciada com a <span className="font-semibold">{user?.name ?? user?.email}</span> ·{' '}
+      Sesión iniciada como <span className="font-semibold">{user?.name ?? user?.email}</span> ·{' '}
       <button
         onClick={() => void logout({ logoutParams: { returnTo: window.location.origin } })}
         className="font-semibold text-indigo-600 underline"
       >
-        Tanca la sessió
+        Cerrar sesión
       </button>
     </p>
   )

@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { socket } from '../../../lib/socket'
 import PetChat, { type PetMessage } from './PetChat'
 
-const PET_GREETING = "Hola! Sóc aquí per ajudar-te. Si t'encalles, demana'm una pista."
+const PET_GREETING = '¡Hola! Estoy aquí para ayudarte. Si te atascas, pídeme una pista.'
 // També mentre el professor encara no ha enviat cap exercici
-const PET_LOADING = "Quan el professor enviï l'exercici, t'ajudaré amb pistes."
-const PET_SOLVED = 'Ho has aconseguit! 🎉 Ara estigues atent/a: el professor enviarà el següent exercici.'
+const PET_LOADING = 'Cuando el profesor envíe el ejercicio, te ayudaré con pistas.'
+const PET_SOLVED = '¡Lo has conseguido! 🎉 Ahora estate atento/a: el profesor enviará el siguiente ejercicio.'
 
 interface HintsPanelProps {
   exerciseId: string | null
@@ -40,7 +40,7 @@ export default function HintsPanel({ exerciseId, hints, solved }: HintsPanelProp
           disabled={!exerciseId || solved || hintsUsed >= totalHints}
           className="w-full rounded-md bg-ide-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
         >
-          {exerciseId && hintsUsed >= totalHints ? 'No queden més pistes' : `Mostra una pista (${hintsUsed}/${totalHints})`}
+          {exerciseId && hintsUsed >= totalHints ? 'No quedan más pistas' : `Mostrar una pista (${hintsUsed}/${totalHints})`}
         </button>
       </div>
     </div>

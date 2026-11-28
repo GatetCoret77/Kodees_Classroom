@@ -17,7 +17,7 @@ export default function TeacherDashboard({ room }: TeacherDashboardProps) {
       <div className={`shrink-0 ${chatMinimized ? 'w-14' : 'w-80'}`}>
         <RoomChatPanel
           room={room}
-          name="Professor"
+          name="Profesor"
           role="teacher"
           minimized={chatMinimized}
           onToggleMinimized={() => setChatMinimized((minimized) => !minimized)}
@@ -25,7 +25,7 @@ export default function TeacherDashboard({ room }: TeacherDashboardProps) {
       </div>
       <main className="min-w-0 flex-1 overflow-y-auto p-6">
         <header className="mb-6 flex items-baseline justify-between">
-          <h1 className="text-2xl font-bold">Tauler del professor</h1>
+          <h1 className="text-2xl font-bold">Panel del profesor</h1>
           <p className="text-lg">
             Sala: <span className="font-mono text-3xl font-bold text-indigo-600">{room}</span>
           </p>
@@ -38,12 +38,12 @@ export default function TeacherDashboard({ room }: TeacherDashboardProps) {
         ) : (
           <>
             <div className="mb-4 flex items-center justify-between">
-              <p className="text-slate-500">{students.length} alumnes connectats</p>
+              <p className="text-slate-500">{students.length} alumnos conectados</p>
               <Link
                 to="/teacher/hub"
                 className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
               >
-                Torna als meus tests
+                Volver a mis tests
               </Link>
             </div>
             <StudentGrid students={students} />

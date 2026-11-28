@@ -1,6 +1,6 @@
 import type { Terminal } from '@xterm/xterm'
 
-const PROMPT = '\x1b[38;2;95;184;101mkodee\x1b[0m:\x1b[38;2;53;116;240m~/exercici\x1b[0m$ '
+const PROMPT = '\x1b[38;2;95;184;101mkodee\x1b[0m:\x1b[38;2;53;116;240m~/ejercicio\x1b[0m$ '
 
 export type CommandHandler = (line: string) => Promise<void>
 

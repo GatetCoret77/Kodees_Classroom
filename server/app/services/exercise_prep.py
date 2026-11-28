@@ -31,7 +31,7 @@ EXERCISE_PREP_FORMAT = """\
 - `hints`: the hints, from the most general to the most specific.
 - `solution_files`: the same files with the errors fixed, changing only what is strictly
   necessary. It will be run to get the correct output, so it must not use input().
-- Write `title` and `hints` in Catalan: the students will read them.
+- Write `title` and `hints` in Spanish (Spain): the students will read them.
 """
 
 
@@ -55,7 +55,7 @@ def build_exercise_prep_prompt() -> str:
 async def prepare_exercise(files: list[CodeFile]) -> ExercisePrepareReply:
     if ai.client is None:
         hints = json.loads(GENERIC_HINTS_PATH.read_text(encoding="utf-8"))
-        return ExercisePrepareReply(title="Exercici", hints=hints, solutionFiles=None)
+        return ExercisePrepareReply(title="Ejercicio", hints=hints, solutionFiles=None)
     try:
         response = await ai.client.responses.parse(
             model=settings.openai_model,
@@ -67,6 +67,6 @@ async def prepare_exercise(files: list[CodeFile]) -> ExercisePrepareReply:
         raise AssistantUnavailableError(str(error)) from error
     draft = response.output_parsed
     if draft is None:
-        raise AssistantUnavailableError("El model no ha retornat una resposta vàlida")
+        raise AssistantUnavailableError("El modelo no ha devuelto una respuesta válida")
     solution = [CodeFile(name=file.name, content=file.content) for file in draft.solution_files]
     return ExercisePrepareReply(title=draft.title, hints=draft.hints, solutionFiles=solution)

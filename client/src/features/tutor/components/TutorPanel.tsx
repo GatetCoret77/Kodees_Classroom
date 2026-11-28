@@ -6,7 +6,7 @@ import PetCharacter from './PetCharacter'
 type TutorTab = 'hints' | 'faq'
 
 const TABS: { id: TutorTab; label: string }[] = [
-  { id: 'hints', label: 'Pistes' },
+  { id: 'hints', label: 'Pistas' },
   { id: 'faq', label: 'FAQ' },
 ]
 
@@ -27,8 +27,8 @@ export default function TutorPanel({ exerciseId, hints, solved, minimized, onTog
       <aside className="h-full bg-ide-panel">
         <button
           onClick={onToggleMinimized}
-          aria-label="Obre les pistes"
-          title="Obre les pistes"
+          aria-label="Abrir las pistas"
+          title="Abrir las pistas"
           className="flex h-full w-full flex-col items-center justify-end pb-4 hover:bg-ide-hover"
         >
           <PetCharacter talking={false} small />
@@ -59,8 +59,8 @@ export default function TutorPanel({ exerciseId, hints, solved, minimized, onTog
         </div>
         <button
           onClick={onToggleMinimized}
-          aria-label="Minimitza el panell"
-          title="Minimitza"
+          aria-label="Minimizar el panel"
+          title="Minimizar"
           className="my-auto flex h-6 w-6 items-center justify-center rounded text-base leading-none text-ide-muted hover:bg-ide-hover hover:text-ide-text"
         >
           —

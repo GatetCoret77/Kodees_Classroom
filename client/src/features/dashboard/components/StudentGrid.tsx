@@ -1,10 +1,10 @@
 import type { StudentState, StudentStatus } from '../../../types'
 
 const STATUS_LABELS: Record<StudentStatus, string> = {
-  idle: 'Sense començar',
-  working: 'Treballant',
-  stuck: 'Encallat',
-  solved: 'Resolt ✓',
+  idle: 'Sin empezar',
+  working: 'Trabajando',
+  stuck: 'Atascado',
+  solved: 'Resuelto ✓',
 }
 
 interface StudentGridProps {
@@ -12,7 +12,7 @@ interface StudentGridProps {
 }
 
 export default function StudentGrid({ students }: StudentGridProps) {
-  if (students.length === 0) return <p className="text-slate-500">Encara no s'hi ha connectat ningú.</p>
+  if (students.length === 0) return <p className="text-slate-500">Todavía no se ha conectado nadie.</p>
 
   return (
     <div className="grid grid-cols-4 gap-4">
@@ -23,7 +23,7 @@ export default function StudentGrid({ students }: StudentGridProps) {
         >
           <p className="font-semibold">{student.name}</p>
           <p className="text-sm text-slate-500">
-            {STATUS_LABELS[student.status]} · {student.attempts} intents · {student.hintsUsed} pistes
+            {STATUS_LABELS[student.status]} · {student.attempts} intentos · {student.hintsUsed} pistas
           </p>
         </div>
       ))}

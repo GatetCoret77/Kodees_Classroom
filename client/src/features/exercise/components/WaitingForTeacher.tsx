@@ -8,13 +8,13 @@ interface WaitingForTeacherProps {
 const MESSAGES = {
   solved: {
     icon: '🎉',
-    title: 'Exercici resolt!',
-    text: "Molt bé! Ara estigues atent/a: el professor enviarà el següent exercici d'aquí a poc.",
+    title: '¡Ejercicio resuelto!',
+    text: '¡Muy bien! Ahora estate atento/a: el profesor enviará el siguiente ejercicio en breve.',
   },
   first: {
     icon: '⏳',
-    title: 'Esperant el professor',
-    text: "Ja ets a la sala! Estigues atent/a: el professor enviarà l'exercici d'aquí a poc.",
+    title: 'Esperando al profesor',
+    text: '¡Ya estás en la sala! Estate atento/a: el profesor enviará el ejercicio en breve.',
   },
 }
 
@@ -28,9 +28,9 @@ export default function WaitingForTeacher({ firstExercise = false }: WaitingForT
       // Píldora en la esquina para no tapar el código mientras lo revisa
       <div role="status" className="absolute right-4 top-12 z-30 flex items-center gap-3 rounded-full bg-ide-success py-1.5 pl-4 pr-2 text-sm font-medium text-white shadow-lg">
         <span className="h-2 w-2 animate-ping rounded-full bg-white" aria-hidden="true" />
-        Exercici resolt · Esperant el professor…
+        Ejercicio resuelto · Esperando al profesor…
         <button onClick={() => setCollapsed(false)} className="rounded-full px-2 underline hover:bg-white/15">
-          Mostra
+          Mostrar
         </button>
       </div>
     )
@@ -50,11 +50,11 @@ export default function WaitingForTeacher({ firstExercise = false }: WaitingForT
             <span className="h-2 w-2 animate-bounce rounded-full bg-ide-accent [animation-delay:-0.15s]" />
             <span className="h-2 w-2 animate-bounce rounded-full bg-ide-accent" />
           </span>
-          Esperant el professor i la resta de l'aula
+          Esperando al profesor y al resto de la clase
         </p>
         {!firstExercise && (
           <button onClick={() => setCollapsed(true)} className="text-sm text-ide-muted underline hover:text-ide-text">
-            Veure el meu codi
+            Ver mi código
           </button>
         )}
       </div>

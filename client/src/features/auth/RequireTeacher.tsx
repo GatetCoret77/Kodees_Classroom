@@ -35,8 +35,8 @@ function RequireAuth0Session({ children }: RequireTeacherProps) {
     }
   }, [isAuthenticated, getAccessTokenSilently])
 
-  if (error) return <AuthMessage text={`No s'ha pogut iniciar la sessió: ${error.message}`} />
-  if (!isAuthenticated || !connected) return <AuthMessage text="Iniciant la sessió…" />
+  if (error) return <AuthMessage text={`No se ha podido iniciar sesión: ${error.message}`} />
+  if (!isAuthenticated || !connected) return <AuthMessage text="Iniciando sesión…" />
   return children
 }
 

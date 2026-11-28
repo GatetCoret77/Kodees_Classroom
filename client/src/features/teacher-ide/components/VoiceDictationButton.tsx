@@ -43,7 +43,7 @@ export function VoiceDictationButton({ onTranscript, disabled }: VoiceDictationB
             setEstado('recording')
         } catch (err) {
             console.error('Error al acceder al micrófono:', err)
-            setError('No s’ha pogut accedir al micròfon')
+            setError('No se ha podido acceder al micrófono')
             setEstado('idle')
         }
     }
@@ -69,15 +69,15 @@ export function VoiceDictationButton({ onTranscript, disabled }: VoiceDictationB
             const datos = await respuesta.json()
 
             if (!respuesta.ok) {
-                throw new Error(datos.detail || 'Error en transcriure l’àudio')
+                throw new Error(datos.detail || 'Error al transcribir el audio')
             }
 
             if (datos.text) {
                 onTranscript(datos.text)
             }
         } catch (err: unknown) {
-            console.error('Error enviant àudio:', err)
-            setError(err instanceof Error ? err.message : 'Error de connexió amb el servidor')
+            console.error('Error al enviar el audio:', err)
+            setError(err instanceof Error ? err.message : 'Error de conexión con el servidor')
         } finally {
             setEstado('idle')
         }

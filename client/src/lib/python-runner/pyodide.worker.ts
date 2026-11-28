@@ -55,7 +55,7 @@ async function loadRuntime(): Promise<Pyodide> {
   pyodide.setStderr({ batched: (text) => post({ type: 'stderr', text: `${text}\n` }) })
   pyodide.setStdin({
     stdin: () => {
-      post({ type: 'stderr', text: 'input() encara no està disponible en aquest IDE.\n' })
+      post({ type: 'stderr', text: 'input() todavía no está disponible en este IDE.\n' })
       return null
     },
   })

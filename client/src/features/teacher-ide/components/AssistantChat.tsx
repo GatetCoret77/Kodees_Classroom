@@ -4,9 +4,9 @@ import ChatBubble from './ChatBubble'
 import { VoiceDictationButton } from '../components/VoiceDictationButton'
 
 const SUGGESTIONS = [
-  'Crea un programa amb 3 errors típics de bucles',
-  'Fes un exercici de llistes amb un error off-by-one',
-  'On són els errors del meu codi?',
+  'Crea un programa con 3 errores típicos de bucles',
+  'Haz un ejercicio de listas con un error off-by-one',
+  '¿Dónde están los errores de mi código?',
 ]
 
 interface AssistantChatProps {
@@ -38,7 +38,7 @@ export default function AssistantChat({ assistant, footer }: AssistantChatProps)
         {entries.length === 0 && (
           <li className="space-y-2">
             <p className="text-sm text-ide-muted">
-              Demana'm un exercici amb errors o pregunta'm què falla al codi. Marcaré els errors a l'editor.
+              Pídeme un ejercicio con errores o pregúntame qué falla en el código. Marcaré los errores en el editor.
             </p>
             {SUGGESTIONS.map((suggestion) => (
               <button
@@ -54,7 +54,7 @@ export default function AssistantChat({ assistant, footer }: AssistantChatProps)
         {entries.map((entry) => (
           <ChatBubble key={entry.id} entry={entry} />
         ))}
-        {waiting && <li className="w-fit rounded-lg bg-ide-bg px-3 py-2 text-sm text-ide-muted">Pensant…</li>}
+        {waiting && <li className="w-fit rounded-lg bg-ide-bg px-3 py-2 text-sm text-ide-muted">Pensando…</li>}
       </ol>
 
       {footer && <div className="border-t border-ide-border px-3 pt-3">{footer}</div>}
@@ -70,7 +70,7 @@ export default function AssistantChat({ assistant, footer }: AssistantChatProps)
            }
          }}
          rows={2}
-         placeholder="Escriu a l'assistent…"
+         placeholder="Escribe al asistente…"
          className="w-full resize-none rounded-md border border-ide-border bg-ide-bg px-2 py-1.5 text-sm outline-none focus:border-ide-accent"
      />
         <div className="flex items-center justify-end gap-2">
@@ -85,7 +85,7 @@ export default function AssistantChat({ assistant, footer }: AssistantChatProps)
               disabled={!draft.trim() || waiting}
               className="rounded-md bg-ide-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
           >
-            Envia
+            Enviar
           </button>
         </div>
       </div>

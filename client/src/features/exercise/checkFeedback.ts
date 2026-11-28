@@ -8,15 +8,15 @@ export interface CheckOutcome {
 
 const SERVER_UNREACHABLE: CheckOutcome = {
   verdict: 'unavailable',
-  message: "No s'ha pogut contactar amb el servidor. Torna-ho a provar d'aquí a una estona.",
+  message: 'No se ha podido contactar con el servidor. Vuelve a intentarlo dentro de un rato.',
 }
 const NOT_CHECKABLE: CheckOutcome = {
   verdict: 'unavailable',
-  message: 'Aquest exercici no es pot comprovar automàticament. Pregunta-ho al professor.',
+  message: 'Este ejercicio no se puede comprobar automáticamente. Pregúntale al profesor.',
 }
 const UNCHANGED: CheckOutcome = {
   verdict: 'not-solved',
-  message: "✗ Encara no has canviat res del codi: busca els errors i arregla'ls abans de comprovar.",
+  message: '✗ Todavía no has cambiado nada del código: busca los errores y arréglalos antes de comprobar.',
 }
 
 /** Mensaje para el alumno a partir del resultado del servidor, con el detalle de cada prueba. */
@@ -27,17 +27,17 @@ export function buildCheckFeedback(result: AttemptResult | null): CheckOutcome {
   const passed = tests.filter((test) => test.passed).length
 
   if (result.success) {
-    const detail = tests.length > 1 ? ` Has superat les ${tests.length} proves.` : ''
-    return { verdict: 'solved', message: `✓ Correcte! El programa ja està corregit del tot.${detail}` }
+    const detail = tests.length > 1 ? ` Has superado las ${tests.length} pruebas.` : ''
+    return { verdict: 'solved', message: `✓ ¡Correcto! El programa ya está corregido del todo.${detail}` }
   }
   // Todas las pruebas bien pero no resuelto: el servidor ha visto el código sin cambios
   if (tests.length > 0 && passed === tests.length) return UNCHANGED
   if (tests.length <= 1) {
-    return { verdict: 'not-solved', message: "✗ Encara no està corregit del tot: la sortida no és l'esperada. Continua provant!" }
+    return { verdict: 'not-solved', message: '✗ Todavía no está corregido del todo: la salida no es la esperada. ¡Sigue intentándolo!' }
   }
   const lines = tests.map((test) => `  ${test.passed ? '✓' : '✗'} ${test.name}`)
   return {
     verdict: 'not-solved',
-    message: [`✗ Encara no està corregit del tot: has superat ${passed} de ${tests.length} proves.`, ...lines].join('\n'),
+    message: [`✗ Todavía no está corregido del todo: has superado ${passed} de ${tests.length} pruebas.`, ...lines].join('\n'),
   }
 }

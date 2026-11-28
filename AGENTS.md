@@ -90,8 +90,8 @@ KodeeClassroom/
 5. **Comentarios para el *porqué*, no para el *qué*.** El código ya dice qué hace.
 6. **Sin código muerto.** Nada de bloques comentados, `console.log`/`print` de depuración ni TODOs sin dueño.
 7. **Idioma (IMPORTANTE):**
-   - **Todo texto que ve el usuario** (alumno o profesor) va en **catalán**: UI, mensajes de error que llegan a la pantalla, terminal, respuestas de reserva y lo que responde la IA.
-   - **Los prompts de los agentes de IA** (los `.md` de `server/app/data/agents/` y la parte fija en código) van en **inglés**. El prompt pide a la IA que responda en catalán.
+   - **Todo texto que ve el usuario** (alumno o profesor) va en **castellano**: UI, mensajes de error que llegan a la pantalla, terminal, respuestas de reserva y lo que responde la IA.
+   - **Los prompts de los agentes de IA** (los `.md` de `server/app/data/agents/` y la parte fija en código) van en **inglés**. El prompt pide a la IA que responda en castellano.
    - El código (identificadores) en **inglés**; los comentarios, en castellano.
 8. **No añadas dependencias** sin justificarlo en el resumen del cambio. Primero mira si ya hay algo instalado que sirva.
 
@@ -125,7 +125,7 @@ KodeeClassroom/
   - **Instrucciones editables** (rol, nivel, tono, tipos de error, número de pistas…) en `server/app/data/agents/<agente>.md`, cargadas con `load_agent_instructions()`. Cualquiera del equipo puede cambiarlas sin tocar código; se leen en cada petición. Los comentarios `<!-- -->` no se envían a la IA.
   - **Parte fija** como constantes con nombre en el módulo de su dominio (por ejemplo `TEACHER_ASSISTANT_FORMAT`, `HINT_RULES`): el formato de la respuesta que el código necesita y las reglas innegociables. Se añade **después** de las instrucciones editables para que ningún cambio en el `.md` la pueda anular.
   - Nada de strings de prompt enterrados dentro de una función.
-- **Idioma:** los prompts, en inglés; la parte fija obliga a que todo lo que leerá el usuario salga en catalán (ver *Principios generales*, punto 7).
+- **Idioma:** los prompts, en inglés; la parte fija obliga a que todo lo que leerá el usuario salga en castellano (ver *Principios generales*, punto 7).
 - **Usa salida estructurada** (JSON schema o modelos Pydantic) siempre que el resultado lo consuma el código.
 - **Regla pedagógica innegociable:** el tutor **nunca da la solución ni el bloque o la línea corregidos**. Da pistas graduadas y hace preguntas. Cualquier prompt nuevo debe respetarlo, y en los agentes que escriben para el alumno debe ir en la parte fija (código), no en el `.md`.
 - **La app debe funcionar sin clave** (`settings.ai_enabled == False`), con respuestas de reserva sencillas. Así la demo no depende de la red.

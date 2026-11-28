@@ -87,10 +87,10 @@ export function useQuizEditor(
       if (!selectedId) setSelectedId(updated.problems.at(-1)?.id ?? null)
       const testNames = problem.testCases.map((testCase) => testCase.name)
       const checkNote = autoChecked
-        ? `Es corregirà amb ${testNames.length} proves: ${testNames.join(', ')}.`
-        : 'Sense IA no puc calcular la sortida correcta, així que no es corregirà automàticament.'
+        ? `Se corregirá con ${testNames.length} pruebas: ${testNames.join(', ')}.`
+        : 'Sin IA no puedo calcular la salida correcta, así que no se corregirá automáticamente.'
       notify({
-        content: `Problema «${problem.title}» ${selectedId ? 'actualitzat' : 'afegit al test'}. ${checkNote}`,
+        content: `Problema «${problem.title}» ${selectedId ? 'actualizado' : 'añadido al test'}. ${checkNote}`,
         studentHints: problem.hints,
       })
     } catch (error) {

@@ -1,38 +1,38 @@
 [
   {
-    "question": "Com executo el meu codi?",
-    "answer": "Escriu aquesta ordre a la terminal (a sota de l'editor) i prem Enter. El que el programa mostri amb print() sortirà a la terminal.",
+    "question": "¿Cómo ejecuto mi código?",
+    "answer": "Escribe este comando en la terminal (debajo del editor) y pulsa Enter. Lo que el programa muestre con print() saldrá en la terminal.",
     "code": "python main.py"
   },
   {
-    "question": "Com sé si ja he resolt l'exercici?",
-    "answer": "Prem el botó verd ✓ Comprovar, a dalt a la dreta de l'editor. Executa el programa i et diu si ja està corregit del tot o encara no. Executar-lo a la terminal no compta: només compten les comprovacions.",
+    "question": "¿Cómo sé si ya he resuelto el ejercicio?",
+    "answer": "Pulsa el botón verde ✓ Comprobar, arriba a la derecha del editor. Ejecuta el programa y te dice si ya está corregido del todo o todavía no. Ejecutarlo en la terminal no cuenta: solo cuentan las comprobaciones.",
     "code": null
   },
   {
-    "question": "Com faig servir print() per trobar errors?",
-    "answer": "Si no saps què està passant, mostra el valor de les variables mentre el programa s'executa. Així pots comparar el que val de veritat amb el que tu esperaves. Quan ho hagis trobat, esborra els print() que ja no necessitis.",
-    "code": "comptador = 0\nfor paraula in paraules:\n    comptador = comptador + 1\n    print(\"comptador val:\", comptador)"
+    "question": "¿Cómo uso print() para encontrar errores?",
+    "answer": "Si no sabes qué está pasando, muestra el valor de las variables mientras el programa se ejecuta. Así puedes comparar lo que valen de verdad con lo que tú esperabas. Cuando lo hayas encontrado, borra los print() que ya no necesites.",
+    "code": "contador = 0\nfor palabra in palabras:\n    contador = contador + 1\n    print(\"contador vale:\", contador)"
   },
   {
-    "question": "Què vol dir el missatge vermell de la terminal?",
-    "answer": "És un error de Python. Llegeix-lo de baix a dalt: l'última línia diu quin tipus d'error és (per exemple NameError o TypeError) i una mica més amunt hi ha el número de línia on ha passat."
+    "question": "¿Qué significa el mensaje rojo de la terminal?",
+    "answer": "Es un error de Python. Léelo de abajo arriba: la última línea dice qué tipo de error es (por ejemplo NameError o TypeError) y un poco más arriba está el número de línea donde ha pasado."
   },
   {
-    "question": "El programa no s'atura. Què faig?",
-    "answer": "Segurament tens un bucle que no acaba mai. Prem Ctrl+C a la terminal per aturar-lo (també s'atura sol als 10 segons). Després revisa la condició del bucle: canvia alguna cosa a cada volta perquè algun dia sigui falsa?"
+    "question": "El programa no se para. ¿Qué hago?",
+    "answer": "Seguramente tienes un bucle que no termina nunca. Pulsa Ctrl+C en la terminal para pararlo (también se para solo a los 10 segundos). Después revisa la condición del bucle: ¿cambia algo en cada vuelta para que algún día sea falsa?"
   },
   {
-    "question": "Què és un IndentationError?",
-    "answer": "A Python, els espais a l'inici de la línia indiquen què hi ha dins d'un for, un if o una funció. Totes les línies d'un mateix bloc han de començar a la mateixa columna (normalment 4 espais)."
+    "question": "¿Qué es un IndentationError?",
+    "answer": "En Python, los espacios al principio de la línea indican qué hay dentro de un for, un if o una función. Todas las líneas de un mismo bloque tienen que empezar en la misma columna (normalmente 4 espacios)."
   },
   {
-    "question": "Quines ordres puc fer servir a la terminal?",
-    "answer": "Escriu help per veure-les totes. Les més útils: python main.py per executar, ls per veure els fitxers, cat main.py per mostrar-ne el contingut i clear per netejar la terminal.",
+    "question": "¿Qué comandos puedo usar en la terminal?",
+    "answer": "Escribe help para verlos todos. Los más útiles: python main.py para ejecutar, ls para ver los ficheros, cat main.py para mostrar su contenido y clear para limpiar la terminal.",
     "code": "help"
   },
   {
-    "question": "Com funcionen les pistes?",
-    "answer": "A la pestanya Pistes, la mascota t'ajuda sense donar-te la solució. Cada pista és una mica més concreta que l'anterior, així que intenta-ho primer pel teu compte i demana-les d'una en una."
+    "question": "¿Cómo funcionan las pistas?",
+    "answer": "En la pestaña Pistas, la mascota te ayuda sin darte la solución. Cada pista es un poco más concreta que la anterior, así que inténtalo primero por tu cuenta y pídelas de una en una."
   }
 ]

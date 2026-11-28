@@ -47,9 +47,9 @@ export function useRoomChat(room: string, name: string, role: RoomChatRole): Roo
     try {
       const result = await socket.timeout(5_000).emitWithAck('room-chat:send', { content: trimmed })
       if (result.sent) return true
-      setError("No s'ha pogut enviar el missatge.")
+      setError('No se ha podido enviar el mensaje.')
     } catch {
-      setError("No s'ha pogut connectar amb el xat. Torna-ho a provar.")
+      setError('No se ha podido conectar con el chat. Vuelve a intentarlo.')
     }
     return false
   }

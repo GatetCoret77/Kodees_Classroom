@@ -14,9 +14,9 @@ export default function FinalLeaderboard({ rows, studentName, onClose }: FinalLe
     <div role="dialog" aria-modal="true" aria-labelledby="final-leaderboard-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">
       <div className="flex max-h-full w-full max-w-lg flex-col rounded-2xl border border-ide-border bg-ide-panel p-6 text-ide-text shadow-2xl animate-pet-pop">
         <h2 id="final-leaderboard-title" className="mb-1 text-center text-2xl font-bold">
-          Classificació final 🏆
+          Clasificación final 🏆
         </h2>
-        <p className="mb-4 text-center text-sm text-ide-muted">Exercicis resolts i pistes utilitzades</p>
+        <p className="mb-4 text-center text-sm text-ide-muted">Ejercicios resueltos y pistas utilizadas</p>
         <ol className="min-h-0 flex-1 space-y-2 overflow-y-auto">
           {rows.map((row, index) => (
             <li
@@ -33,7 +33,7 @@ export default function FinalLeaderboard({ rows, studentName, onClose }: FinalLe
           ))}
         </ol>
         <button onClick={onClose} className="mt-4 rounded-md bg-ide-accent px-4 py-2 font-medium text-white">
-          Tancar
+          Cerrar
         </button>
       </div>
     </div>

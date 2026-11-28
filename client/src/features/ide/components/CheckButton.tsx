@@ -1,9 +1,9 @@
 import type { CheckVerdict } from '../Ide'
 
 const VERDICT_STYLES: Record<CheckVerdict, { label: string; className: string }> = {
-  solved: { label: '✓ Resolt', className: 'bg-ide-success/20 text-ide-success' },
-  'not-solved': { label: '✗ Encara no', className: 'bg-ide-error/20 text-ide-error' },
-  unavailable: { label: 'Sense comprovar', className: 'bg-ide-hover text-ide-muted' },
+  solved: { label: '✓ Resuelto', className: 'bg-ide-success/20 text-ide-success' },
+  'not-solved': { label: '✗ Todavía no', className: 'bg-ide-error/20 text-ide-error' },
+  unavailable: { label: 'Sin comprobar', className: 'bg-ide-hover text-ide-muted' },
 }
 
 interface CheckButtonProps {
@@ -26,10 +26,10 @@ export default function CheckButton({ checking, solved, verdict, onCheck }: Chec
       <button
         onClick={onCheck}
         disabled={checking || solved}
-        title={solved ? 'Ja has resolt aquest exercici' : 'Executa el programa i comprova si ja està corregit del tot'}
+        title={solved ? 'Ya has resuelto este ejercicio' : 'Ejecuta el programa y comprueba si ya está corregido del todo'}
         className="rounded-xl bg-ide-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ide-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {solved ? '✓ Resolt' : checking ? 'Comprovant…' : '✓ Comprovar'}
+        {solved ? '✓ Resuelto' : checking ? 'Comprobando…' : '✓ Comprobar'}
       </button>
     </div>
   )

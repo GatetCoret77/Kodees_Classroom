@@ -17,8 +17,8 @@ export default function AssistantPanel({ assistant, footer, minimized, onToggleM
         <button
           type="button"
           onClick={onToggleMinimized}
-          aria-label="Obre l'assistent"
-          title="Obre l'assistent"
+          aria-label="Abrir el asistente"
+          title="Abrir el asistente"
           className="flex h-full w-full items-start justify-center pt-3 text-xl hover:bg-ide-hover"
         >
           💬
@@ -30,12 +30,12 @@ export default function AssistantPanel({ assistant, footer, minimized, onToggleM
   return (
     <aside className="flex h-full flex-col bg-ide-panel">
       <header className="flex h-9 shrink-0 items-center justify-between border-b border-ide-border pl-3 pr-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-ide-text">Assistent IA</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-ide-text">Asistente IA</span>
         <button
           type="button"
           onClick={onToggleMinimized}
-          aria-label="Minimitza l'assistent"
-          title="Minimitza"
+          aria-label="Minimizar el asistente"
+          title="Minimizar"
           className="flex h-6 w-6 items-center justify-center rounded text-base leading-none text-ide-muted hover:bg-ide-hover hover:text-ide-text"
         >
           —

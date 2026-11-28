@@ -34,7 +34,7 @@ async function requestPreparation(files: CodeFile[]): Promise<ExercisePrepareRep
     headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
     body: JSON.stringify({ files }),
   })
-  if (!response.ok) throw new Error(`No s'ha pogut preparar l'exercici (${response.status})`)
+  if (!response.ok) throw new Error(`No se ha podido preparar el ejercicio (${response.status})`)
   return response.json() as Promise<ExercisePrepareReply>
 }
 
@@ -44,6 +44,6 @@ async function requestExtraTests(solutionFiles: CodeFile[]): Promise<TestInput[]
     headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
     body: JSON.stringify({ files: solutionFiles }),
   })
-  if (!response.ok) throw new Error(`No s'han pogut crear les proves (${response.status})`)
+  if (!response.ok) throw new Error(`No se han podido crear las pruebas (${response.status})`)
   return ((await response.json()) as TestCasesReply).tests
 }

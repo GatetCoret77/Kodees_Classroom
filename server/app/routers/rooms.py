@@ -24,5 +24,5 @@ async def get_room_leaderboard(
 ) -> list[LeaderboardRow]:
     # Los alumnos solo ven la clasificación cuando el profesor la enseña (por Socket.IO)
     if not await is_room_owner(room, teacher):
-        raise HTTPException(status_code=403, detail="Aquesta sala és d'un altre professor.")
+        raise HTTPException(status_code=403, detail="Esta sala es de otro profesor.")
     return await get_leaderboard(room)

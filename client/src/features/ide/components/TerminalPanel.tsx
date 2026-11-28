@@ -9,7 +9,7 @@ interface TerminalPanelProps {
   onReady: (shell: TerminalShell) => void
 }
 
-const WELCOME = "\x1b[1mTerminal de Kodee\x1b[0m · escriu \x1b[36mhelp\x1b[0m per veure les ordres, o \x1b[36mpython main.py\x1b[0m per executar.\n"
+const WELCOME = "\x1b[1mTerminal de Kodee\x1b[0m · escribe \x1b[36mhelp\x1b[0m para ver los comandos, o \x1b[36mpython main.py\x1b[0m para ejecutar.\n"
 
 export default function TerminalPanel({ onCommand, onInterrupt, onReady }: TerminalPanelProps) {
   const containerRef = useRef<HTMLDivElement>(null)

@@ -97,7 +97,7 @@ pool = AsyncConnectionPool(
 
 async def open_database() -> None:
     if not settings.database_url:
-        raise RuntimeError("Falta DATABASE_URL al .env (la cadena de connexió de Tiger Data)")
+        raise RuntimeError("Falta DATABASE_URL al .env (la cadena de conexión de Tiger Data)")
     await pool.open(wait=True, timeout=15)
     async with pool.connection() as conn:
         await conn.execute(SCHEMA)

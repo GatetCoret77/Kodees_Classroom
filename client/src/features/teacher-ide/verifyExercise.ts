@@ -4,11 +4,11 @@ import { findHunks, isCommentOnly, revertHunk } from './lineDiff'
 
 // Las versiones con errores pueden tener bucles infinitos: no hace falta esperar 10 s
 const VARIANT_TIMEOUT_MS = 3000
-const BASELINE_TEST_NAME = "Dades de l'enunciat"
+const BASELINE_TEST_NAME = 'Datos del enunciado'
 
-const SOLUTION_FAILS = "La versió corregida que ha generat la IA no s'executa bé. Torna-ho a provar."
+const SOLUTION_FAILS = 'La versión corregida que ha generado la IA no se ejecuta bien. Vuelve a intentarlo.'
 const NOTHING_DETECTABLE =
-  "No es pot enviar: el programa amb errors passa totes les proves (o no té errors, o no es noten en el que imprimeix). Demana a l'assistent que canviï els errors o les dades."
+  'No se puede enviar: el programa con errores pasa todas las pruebas (o no tiene errores, o no se notan en lo que imprime). Pide al asistente que cambie los errores o los datos.'
 
 interface ErrorVariant {
   file: string
@@ -43,7 +43,7 @@ export async function computeTestCases(
   for (const variant of variants) {
     if (await passesAllTests(variant.files, cases)) {
       throw new Error(
-        `No es pot enviar: l'error de ${variant.file} (línia ${variant.line}) passa totes les proves, així que no es podria comprovar si l'han arreglat. Demana a l'assistent que el canviï.`,
+        `No se puede enviar: el error de ${variant.file} (línea ${variant.line}) pasa todas las pruebas, así que no se podría comprobar si lo han arreglado. Pide al asistente que lo cambie.`,
       )
     }
   }
