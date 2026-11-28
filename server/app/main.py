@@ -9,6 +9,7 @@ from .config import settings
 from .db import close_database, open_database
 from .realtime import sio
 from .routers import faq, rooms, teacher_assistant
+from .spa import SinglePageApp, has_built_client
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -28,6 +29,12 @@ app.include_router(teacher_assistant.router)
 @app.get("/api/health")
 async def health() -> dict:
     return {"ok": True, "ai": settings.ai_enabled}
+
+
+# En producción no hay Vite: el servidor sirve también el cliente, en el mismo origen que la API
+# y Socket.IO. Va al final para que las rutas /api tengan prioridad.
+if has_built_client(settings.static_dir):
+    app.mount("/", SinglePageApp(directory=settings.static_dir, html=True), name="client")
 
 
 # App ASGI final: Socket.IO en /socket.io, el resto lo sirve FastAPI.

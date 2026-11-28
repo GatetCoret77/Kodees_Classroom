@@ -1,0 +1,12 @@
+.git
+.idea
+**/node_modules
+**/.venv
+**/__pycache__
+**/dist
+**/*.db
+**/*.db-*
+.env
+.env.*
+!.env.example
+docs

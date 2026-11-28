@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     auth0_audience: str = Field(
         "", validation_alias=AliasChoices("AUTH0_AUDIENCE", "VITE_AUTH0_AUDIENCE")
     )
+    # Cliente compilado (npm run build). En producción lo sirve el propio servidor
+    static_dir: str = str(ROOT / "client" / "dist")
 
     @property
     def ai_enabled(self) -> bool:
