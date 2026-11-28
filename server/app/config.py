@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -12,10 +13,23 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     # Cadena de conexión de PostgreSQL (Tiger Data). Va en .env, nunca en el código
     database_url: str = ""
+    # Auth0 (login del profesor). Se leen las mismas variables VITE_* que usa el cliente,
+    # así están en un solo sitio del .env
+    auth0_domain: str = Field(
+        "", validation_alias=AliasChoices("AUTH0_DOMAIN", "VITE_AUTH0_DOMAIN")
+    )
+    auth0_audience: str = Field(
+        "", validation_alias=AliasChoices("AUTH0_AUDIENCE", "VITE_AUTH0_AUDIENCE")
+    )
 
     @property
     def ai_enabled(self) -> bool:
         return bool(self.openai_api_key)
+
+    @property
+    def auth_enabled(self) -> bool:
+        """Sin Auth0 configurado la app funciona en modo demo: cualquiera puede ser profesor."""
+        return bool(self.auth0_domain and self.auth0_audience)
 
 
 settings = Settings()

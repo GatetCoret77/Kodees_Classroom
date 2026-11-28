@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import TeacherAccount from '../features/auth/TeacherAccount'
 
 export default function Home() {
   const nav = useNavigate()
@@ -28,6 +29,7 @@ export default function Home() {
       <button onClick={newRoom} className="rounded-lg border border-slate-300 p-2 font-semibold">
         Sóc professor/a → crea una sala
       </button>
+      <TeacherAccount />
     </main>
   )
 }

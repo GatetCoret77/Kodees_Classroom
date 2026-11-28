@@ -7,7 +7,7 @@ Lee este fichero entero antes de tocar código. Si una norma choca con lo que te
 
 ## Stack
 
-- **client/**: React 19 + TypeScript + Vite + Tailwind v4 + Blockly + socket.io-client
+- **client/**: React 19 + TypeScript + Vite + Tailwind v4 + Blockly + socket.io-client + Auth0 (`@auth0/auth0-react`)
 - **server/**: Python 3.10+ · FastAPI + python-socketio + PostgreSQL en Tiger Data (psycopg async) + OpenAI (gestionado con uv)
 - **Arranque:** `npm run dev` en la raíz (levanta el servidor en :3001 y el cliente en :5173 con proxy).
 - **Contrato de eventos de Socket.IO:** `client/src/types.ts` ⇄ `server/app/models.py`. **Si cambias uno, cambia el otro en el mismo commit.**
@@ -49,6 +49,7 @@ KodeeClassroom/
     │   ├── db.py          ← pool de conexiones y esquema de PostgreSQL (Tiger Data)
     │   ├── models.py      ← modelos Pydantic compartidos + contrato de sockets
     │   ├── ai.py          ← cliente de OpenAI (solo eso)
+    │   ├── auth.py        ← verificación de los tokens de Auth0 del profesor (solo eso)
     │   ├── realtime.py    ← servidor Socket.IO y handlers de eventos (salas, intentos)
     │   ├── routers/       ← endpoints REST, un fichero por recurso (levels.py, rooms.py)
     │   ├── services/      ← lógica de negocio, un fichero por dominio
@@ -118,6 +119,15 @@ KodeeClassroom/
 - **Regla pedagógica innegociable:** el tutor **nunca da la solución ni el bloque o la línea corregidos**. Da pistas graduadas y hace preguntas. Cualquier prompt nuevo debe respetarlo.
 - **La app debe funcionar sin clave** (`settings.ai_enabled == False`), con respuestas de reserva sencillas. Así la demo no depende de la red.
 - La clave del hackathon es **solo para la IA del producto**, no para programar.
+
+## Identidad (Auth0)
+
+- **Solo el profesor inicia sesión** (Auth0). Los alumnos entran sin cuenta, con el código de sala y un nombre: son menores y el flujo tiene que ser como un Kahoot. No pidas datos personales a los alumnos.
+- **Todo lo que hace el profesor se comprueba en el servidor**, no solo en el cliente:
+  - las rutas REST del profesor usan la dependencia `require_teacher` (`routers/teacher_auth.py`);
+  - los eventos de Socket.IO del profesor comprueban que la sala es suya (`room_access_error` en `realtime.py`). La sala es del primer profesor que entra (tabla `rooms`).
+- Cualquier ruta nueva que gaste la clave de OpenAI o muestre datos de la clase **tiene que exigir sesión de profesor**.
+- **Modo demo:** si faltan las variables `VITE_AUTH0_*` del `.env`, la app funciona sin login (como sin clave de IA), para que la demo no dependa de la red.
 
 ## Seguridad y secretos
 

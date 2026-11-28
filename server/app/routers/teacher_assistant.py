@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from ..models import (
     AssistantReply,
@@ -11,8 +11,12 @@ from ..models import (
 from ..services.exercise_prep import prepare_exercise
 from ..services.test_cases import propose_test_cases
 from ..services.teacher_assistant import AssistantUnavailableError, ask_teacher_assistant
+from .teacher_auth import require_teacher
 
-router = APIRouter(prefix="/api/teacher", tags=["teacher"])
+# Todas las rutas gastan la clave de OpenAI: solo para profesores con sesión iniciada
+router = APIRouter(
+    prefix="/api/teacher", tags=["teacher"], dependencies=[Depends(require_teacher)]
+)
 
 
 @router.post("/assistant")

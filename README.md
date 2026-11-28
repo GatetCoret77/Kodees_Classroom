@@ -13,7 +13,7 @@ HackEPS 2026 · Reto JetBrains *No code / Low code*.
 ```bash
 npm install                 # dependencias del cliente y de la raíz
 (cd server && uv sync)      # dependencias de Python
-cp .env.example .env        # y pon DATABASE_URL (Tiger Data) y OPENAI_API_KEY
+cp .env.example .env        # y pon DATABASE_URL (Tiger Data), OPENAI_API_KEY y las VITE_AUTH0_*
 npm run dev                 # arranca el servidor y el cliente
 ```
 
