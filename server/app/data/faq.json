@@ -1,0 +1,33 @@
+[
+  {
+    "question": "Com executo el meu codi?",
+    "answer": "Escriu aquesta ordre a la terminal (a sota de l'editor) i prem Enter. El que el programa mostri amb print() sortirà a la terminal.",
+    "code": "python main.py"
+  },
+  {
+    "question": "Com faig servir print() per trobar errors?",
+    "answer": "Si no saps què està passant, mostra el valor de les variables mentre el programa s'executa. Així pots comparar el que val de veritat amb el que tu esperaves. Quan ho hagis trobat, esborra els print() que ja no necessitis.",
+    "code": "comptador = 0\nfor paraula in paraules:\n    comptador = comptador + 1\n    print(\"comptador val:\", comptador)"
+  },
+  {
+    "question": "Què vol dir el missatge vermell de la terminal?",
+    "answer": "És un error de Python. Llegeix-lo de baix a dalt: l'última línia diu quin tipus d'error és (per exemple NameError o TypeError) i una mica més amunt hi ha el número de línia on ha passat."
+  },
+  {
+    "question": "El programa no s'atura. Què faig?",
+    "answer": "Segurament tens un bucle que no acaba mai. Prem Ctrl+C a la terminal per aturar-lo (també s'atura sol als 10 segons). Després revisa la condició del bucle: canvia alguna cosa a cada volta perquè algun dia sigui falsa?"
+  },
+  {
+    "question": "Què és un IndentationError?",
+    "answer": "A Python, els espais a l'inici de la línia indiquen què hi ha dins d'un for, un if o una funció. Totes les línies d'un mateix bloc han de començar a la mateixa columna (normalment 4 espais)."
+  },
+  {
+    "question": "Quines ordres puc fer servir a la terminal?",
+    "answer": "Escriu help per veure-les totes. Les més útils: python main.py per executar, ls per veure els fitxers, cat main.py per mostrar-ne el contingut i clear per netejar la terminal.",
+    "code": "help"
+  },
+  {
+    "question": "Com funcionen les pistes?",
+    "answer": "A la pestanya Pistes, la mascota t'ajuda sense donar-te la solució. Cada pista és una mica més concreta que l'anterior, així que intenta-ho primer pel teu compte i demana-les d'una en una."
+  }
+]
