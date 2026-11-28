@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import StudentIde from '../features/ide/StudentIde'
 import { socket } from '../lib/socket'
 
 export default function Student() {
@@ -11,10 +12,5 @@ export default function Student() {
     socket.emit('student:join', { room, name })
   }, [room, name])
 
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold">Hola, {name} 👋</h1>
-      <p className="text-slate-500">Sala {room}. Aquí irá el modo visual (Blockly + robot).</p>
-    </main>
-  )
+  return <StudentIde />
 }

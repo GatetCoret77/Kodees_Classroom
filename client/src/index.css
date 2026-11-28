@@ -1,4 +1,20 @@
 @import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
+
+/* Paleta del IDE (inspirada en el tema oscuro de los IDEs de JetBrains) */
+@theme {
+  --color-ide-bg: #1e1f22;
+  --color-ide-panel: #2b2d30;
+  --color-ide-border: #393b40;
+  --color-ide-hover: #3c3f45;
+  --color-ide-text: #dfe1e5;
+  --color-ide-muted: #8c8f96;
+  --color-ide-accent: #3574f0;
+  --color-ide-success: #5fb865;
+  --color-ide-error: #f75464;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
 
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
