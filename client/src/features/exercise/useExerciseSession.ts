@@ -9,6 +9,8 @@ const ATTEMPT_TIMEOUT_MS = 5000
 
 export interface ExerciseSession {
   exercise: Exercise | null
+  /** Ya ha entrado pero el profesor aún no ha enviado ningún ejercicio */
+  waitingForExercise: boolean
   /** Ya ha resuelto el ejercicio actual: no puede volver a enviarlo y espera al profesor */
   solved: boolean
   loadError: string | null
@@ -26,6 +28,7 @@ export function useExerciseSession(
   onFilesAssigned: (files: CodeFile[]) => void,
 ): ExerciseSession {
   const [exercise, setExercise] = useState<Exercise | null>(null)
+  const [loaded, setLoaded] = useState(false)
   const [solved, setSolved] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [finalLeaderboard, setFinalLeaderboard] = useState<LeaderboardRow[] | null>(null)
@@ -47,7 +50,11 @@ export function useExerciseSession(
     socket.on('leaderboard:show', showLeaderboard)
     socket.emit('student:join', { room, name })
     fetchRoomExercise(room, name)
-      .then((loaded) => applyExercise(loaded, loaded.solved))
+      .then((current) => {
+        // Sin ejercicio todavía: se queda esperando a exercise:assigned
+        if (current) applyExercise(current, current.solved)
+        if (!cancelled) setLoaded(true)
+      })
       .catch((error: Error) => !cancelled && setLoadError(error.message))
     return () => {
       cancelled = true
@@ -74,5 +81,13 @@ export function useExerciseSession(
   const check = async (run: { files: CodeFile[]; stdout: string; failed: boolean }) =>
     buildCheckFeedback(await submitAttempt(run.files, run.stdout, run.failed))
 
-  return { exercise, solved, loadError, finalLeaderboard, closeLeaderboard: () => setFinalLeaderboard(null), check }
+  return {
+    exercise,
+    waitingForExercise: loaded && exercise === null,
+    solved,
+    loadError,
+    finalLeaderboard,
+    closeLeaderboard: () => setFinalLeaderboard(null),
+    check,
+  }
 }

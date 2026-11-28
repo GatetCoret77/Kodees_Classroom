@@ -91,9 +91,11 @@ async def teacher_join(sid: str, data: dict) -> None:
 async def student_join(sid: str, data: dict) -> None:
     room, name = data["room"], data["name"]
     await sio.enter_room(sid, f"student:{room}")
-    exercise_id = (await get_current_exercise(room)).id
+    exercise = await get_current_exercise(room)
+    exercise_id = exercise.id if exercise else None
     # Si recarga la página después de resolverlo, el profesor lo sigue viendo como resuelto
-    status = "solved" if await has_solved(room, name, exercise_id) else "idle"
+    solved = exercise_id is not None and await has_solved(room, name, exercise_id)
+    status = "solved" if solved else "idle"
     rooms.setdefault(room, {})[sid] = StudentState(
         id=sid, name=name, levelId=exercise_id, status=status
     )

@@ -10,8 +10,10 @@ router = APIRouter(prefix="/api/rooms", tags=["rooms"])
 
 
 @router.get("/{room}/exercise")
-async def get_room_exercise(room: str, student: str = "") -> StudentExercise:
+async def get_room_exercise(room: str, student: str = "") -> StudentExercise | None:
     exercise = await get_current_exercise(room)
+    if exercise is None:
+        return None
     solved = bool(student) and await has_solved(room, student, exercise.id)
     return StudentExercise(**to_public(exercise).model_dump(), solved=solved)
 

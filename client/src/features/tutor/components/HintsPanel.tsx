@@ -3,7 +3,8 @@ import { socket } from '../../../lib/socket'
 import PetChat, { type PetMessage } from './PetChat'
 
 const PET_GREETING = "Hola! Sóc aquí per ajudar-te. Si t'encalles, demana'm una pista."
-const PET_LOADING = 'Un moment, estic llegint el problema…'
+// També mentre el professor encara no ha enviat cap exercici
+const PET_LOADING = "Quan el professor enviï l'exercici, t'ajudaré amb pistes."
 const PET_SOLVED = 'Ho has aconseguit! 🎉 Ara estigues atent/a: el professor enviarà el següent exercici.'
 
 interface HintsPanelProps {
