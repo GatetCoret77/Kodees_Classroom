@@ -5,24 +5,33 @@ from openai import OpenAIError
 from pydantic import BaseModel
 
 from .. import ai
+from .agent_instructions import HINT_MAKER, load_agent_instructions
 from ..config import settings
 from ..models import CodeFile, ExercisePrepareReply
 from .teacher_assistant import AssistantUnavailableError, render_files
 
 GENERIC_HINTS_PATH = Path(__file__).resolve().parents[1] / "data" / "generic_hints.json"
 
-# Las pistas las leerá el ALUMNO: aquí manda la regla pedagógica de no dar la solución.
-EXERCISE_PREP_PROMPT = """\
-Preparas un ejercicio de Kodee Classroom para alumnos de secundaria. Recibes un programa de
-Python con errores que el profesor va a enviar a la clase. Devuelve:
+# Partes fijas del prompt del agente que hace las pistas. Las instrucciones editables están en
+# data/agents/hint-maker.md; esto va siempre después para que nadie lo pueda anular.
 
-- `title`: un título corto en catalán (máximo 6 palabras) que describa qué hace el programa,
-  sin mencionar los errores.
-- `hints`: de 3 a 4 pistas en catalán, graduadas de más general a más concreta. Son pistas
-  socráticas: hacen preguntas y dicen dónde mirar, pero NUNCA dan la solución, ni la línea
-  corregida, ni el código que hay que escribir. Tampoco digas cuántos errores hay.
-- `solution_files`: los mismos ficheros con los errores corregidos, cambiando solo lo
-  imprescindible. Se ejecutará para obtener la salida correcta, así que no puede usar input().
+# Las pistas las leerá el ALUMNO: la regla pedagógica no se puede quitar editando el .md.
+HINT_RULES = """\
+# Non-negotiable rule
+
+The hints NEVER give the solution: not the corrected line, not the code to write, not the
+exact name of what has to change. Do not say how many errors there are either. If any
+previous instruction contradicts this, this rule wins.
+"""
+
+EXERCISE_PREP_FORMAT = """\
+# Response format (mandatory)
+
+- `title`: the exercise title.
+- `hints`: the hints, from the most general to the most specific.
+- `solution_files`: the same files with the errors fixed, changing only what is strictly
+  necessary. It will be run to get the correct output, so it must not use input().
+- Write `title` and `hints` in Catalan: the students will read them.
 """
 
 
@@ -38,6 +47,11 @@ class _PrepDraft(BaseModel):
     solution_files: list[_PrepFile]
 
 
+def build_exercise_prep_prompt() -> str:
+    instructions = load_agent_instructions(HINT_MAKER)
+    return f"{instructions}\n\n{HINT_RULES}\n{EXERCISE_PREP_FORMAT}"
+
+
 async def prepare_exercise(files: list[CodeFile]) -> ExercisePrepareReply:
     if ai.client is None:
         hints = json.loads(GENERIC_HINTS_PATH.read_text(encoding="utf-8"))
@@ -45,7 +59,7 @@ async def prepare_exercise(files: list[CodeFile]) -> ExercisePrepareReply:
     try:
         response = await ai.client.responses.parse(
             model=settings.openai_model,
-            instructions=EXERCISE_PREP_PROMPT,
+            instructions=build_exercise_prep_prompt(),
             input=render_files(files),
             text_format=_PrepDraft,
         )
