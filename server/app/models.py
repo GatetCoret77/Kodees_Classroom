@@ -179,3 +179,55 @@ class LeaderboardRow(BaseModel):
     solved: int
     hintsUsed: int
     attempts: int
+
+
+# --- Hub del profesor: tests guardados ---
+
+
+class QuizSummary(BaseModel):
+    id: str
+    title: str
+    problemCount: int
+    updatedAt: str
+
+
+class QuizProblem(BaseModel):
+    """Problema tal como lo ve el profesor al editar (sin las salidas esperadas)."""
+
+    id: str
+    title: str
+    files: list[CodeFile]
+    hints: list[str]
+    testNames: list[str]
+    # False si se guardó sin IA: se envía igual, pero no se corrige automáticamente
+    autoChecked: bool
+
+
+class Quiz(BaseModel):
+    id: str
+    title: str
+    problems: list[QuizProblem]
+
+
+class QuizTitlePayload(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+
+
+class QuizProblemPayload(BaseModel):
+    """Problema ya preparado en el navegador del profesor (pistas, pruebas y salidas)."""
+
+    title: str = Field(min_length=1, max_length=120)
+    files: list[CodeFile] = Field(min_length=1, max_length=10)
+    hints: list[str] = Field(max_length=10)
+    expectedOutput: str | None = Field(default=None, max_length=20_000)
+    testCases: list[TestCase] = Field(default=[], max_length=12)
+
+
+class QuizOrderPayload(BaseModel):
+    problemIds: list[str] = Field(max_length=100)
+
+
+class QuizSendPayload(BaseModel):
+    room: str = Field(min_length=1, max_length=20)
+    quizId: str
+    problemId: str

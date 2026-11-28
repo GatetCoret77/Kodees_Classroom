@@ -5,7 +5,8 @@ import StudentJoinCard from '../features/home/components/StudentJoinCard'
 
 export default function Home() {
   const nav = useNavigate()
-  const createRoom = () => nav(`/teacher/ide?room=${Math.random().toString(36).slice(2, 6).toUpperCase()}`)
+  // El profesor entra por su hub: desde allí edita sus tests o juega uno con la clase
+  const createRoom = () => nav('/teacher/hub')
   const joinRoom = (room: string, name: string, profileImage: string) => {
     const params = new URLSearchParams({ room, name, avatar: profileImage })
     nav(`/student?${params}`)

@@ -8,7 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .db import close_database, open_database
 from .realtime import sio
-from .routers import faq, rooms, teacher_assistant, stt
+
+from .routers import faq, quizzes, rooms, teacher_assistant, stt
 from .spa import SinglePageApp, has_built_client
 
 @asynccontextmanager
@@ -22,6 +23,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Kodee Classroom", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(rooms.router)
+app.include_router(quizzes.router)
 app.include_router(faq.router)
 app.include_router(teacher_assistant.router)
 app.include_router(stt.router)

@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { ChatMessage, CodeError, CodeFile } from '../../types'
 import { askAssistant } from './askAssistant'
-import { publishExercise } from './publishExercise'
 
 // El servidor acepta 40 mensajes; con menos basta para el contexto y la petición es más barata
 const MAX_HISTORY_MESSAGES = 20
@@ -10,8 +9,8 @@ export interface ChatEntry extends ChatMessage {
   id: number
   errors?: CodeError[]
   changedFiles?: string[]
-  /** Pistas que verán los alumnos, cuando el mensaje confirma un envío a la clase */
-  publishedHints?: string[]
+  /** Pistas que verán los alumnos, cuando el mensaje confirma que se ha guardado un problema */
+  studentHints?: string[]
   failed?: boolean
 }
 
@@ -20,19 +19,19 @@ export interface TeacherAssistant {
   waiting: boolean
   errorMarkers: CodeError[]
   send: (text: string) => Promise<void>
-  publishing: boolean
-  publish: () => Promise<void>
+  /** Mensaje del asistente que no viene de la IA (p. ej. "problema guardado") */
+  addNote: (note: Omit<ChatEntry, 'id' | 'role'>) => void
+  /** Al cambiar de problema, los errores marcados del anterior ya no valen */
+  clearErrorMarkers: () => void
 }
 
 /** Conversación del profesor con la IA. El código generado se aplica con `onFilesGenerated`. */
 export function useTeacherAssistant(
-  room: string,
   files: CodeFile[],
   onFilesGenerated: (files: CodeFile[]) => void,
 ): TeacherAssistant {
   const [entries, setEntries] = useState<ChatEntry[]>([])
   const [waiting, setWaiting] = useState(false)
-  const [publishing, setPublishing] = useState(false)
   const [errorMarkers, setErrorMarkers] = useState<CodeError[]>([])
 
   const addEntry = (entry: Omit<ChatEntry, 'id'>) =>
@@ -62,24 +61,9 @@ export function useTeacherAssistant(
     }
   }
 
-  const publish = async () => {
-    setPublishing(true)
-    try {
-      const published = await publishExercise(room, files)
-      const checkNote = published.autoChecked
-        ? `Es corregirà amb ${published.testNames.length} proves: ${published.testNames.join(', ')}.`
-        : 'Sense IA no puc calcular la sortida correcta, així que no es corregirà automàticament.'
-      addEntry({
-        role: 'assistant',
-        content: `Exercici «${published.title}» enviat a la classe. ${checkNote}`,
-        publishedHints: published.hints,
-      })
-    } catch (error) {
-      addEntry({ role: 'assistant', content: (error as Error).message, failed: true })
-    } finally {
-      setPublishing(false)
-    }
-  }
+  const addNote = (note: Omit<ChatEntry, 'id' | 'role'>) => addEntry({ role: 'assistant', ...note })
 
-  return { entries, waiting, errorMarkers, send, publishing, publish }
+  const clearErrorMarkers = useCallback(() => setErrorMarkers([]), [])
+
+  return { entries, waiting, errorMarkers, send, addNote, clearErrorMarkers }
 }

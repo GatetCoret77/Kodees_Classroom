@@ -1,46 +1,34 @@
 import { authHeaders } from '../../lib/authToken'
-import { socket } from '../../lib/socket'
-import type { CodeFile, ExercisePrepareReply, TestCase, TestCasesReply, TestInput } from '../../types'
+import type { CodeFile, ExercisePrepareReply, QuizProblemPayload, TestCase, TestCasesReply, TestInput } from '../../types'
 import { computeTestCases } from './verifyExercise'
 
-const PUBLISH_TIMEOUT_MS = 10_000
-
-export interface PublishedExercise {
-  title: string
-  hints: string[]
+export interface PreparedProblem extends QuizProblemPayload {
   /** false si no se ha podido calcular la salida esperada (sin IA) */
   autoChecked: boolean
-  testNames: string[]
 }
 
 /**
- * Envía el ejercicio a la clase: la IA prepara título, pistas y una versión corregida;
- * la versión corregida se ejecuta aquí para saber qué salida tiene que conseguir el alumno.
- * También se piden pruebas con casos límite; si algún error no hace fallar ninguna, no se envía.
+ * Prepara un problema para la clase: la IA escribe título, pistas y una versión corregida, que se
+ * ejecuta aquí para saber qué salida tiene que conseguir el alumno. También pide pruebas con casos
+ * límite; si algún error no hace fallar ninguna, el problema no se puede guardar.
+ * Es lo lento (IA), por eso se hace al editar el test y no en directo delante de la clase.
  */
-export async function publishExercise(room: string, files: CodeFile[]): Promise<PublishedExercise> {
-  const prepared = await prepareExercise(files)
+export async function prepareClassExercise(files: CodeFile[]): Promise<PreparedProblem> {
+  const prepared = await requestPreparation(files)
   const testCases: TestCase[] = prepared.solutionFiles
     ? await computeTestCases(files, prepared.solutionFiles, await requestExtraTests(prepared.solutionFiles))
     : []
-  const published = await socket.timeout(PUBLISH_TIMEOUT_MS).emitWithAck('exercise:publish', {
-    room,
+  return {
     title: prepared.title,
     files,
     hints: prepared.hints,
     expectedOutput: testCases[0]?.expectedOutput ?? null,
     testCases,
-  })
-  if (published.error) throw new Error(published.error)
-  return {
-    title: prepared.title,
-    hints: prepared.hints,
     autoChecked: testCases.length > 0,
-    testNames: testCases.map((testCase) => testCase.name),
   }
 }
 
-async function prepareExercise(files: CodeFile[]): Promise<ExercisePrepareReply> {
+async function requestPreparation(files: CodeFile[]): Promise<ExercisePrepareReply> {
   const response = await fetch('/api/teacher/exercise/prepare', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },

@@ -48,6 +48,29 @@ CREATE TABLE IF NOT EXISTS rooms (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Tests guardados del profesor (hub): listas ordenadas de problemas ya preparados.
+CREATE TABLE IF NOT EXISTS quizzes (
+    id TEXT PRIMARY KEY,
+    owner TEXT NOT NULL,
+    title TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS quizzes_owner ON quizzes (owner, updated_at DESC);
+
+-- Cada problema guarda todo lo necesario para enviarlo al instante (pistas, pruebas y salidas).
+CREATE TABLE IF NOT EXISTS quiz_problems (
+    id TEXT PRIMARY KEY,
+    quiz_id TEXT NOT NULL REFERENCES quizzes (id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    files TEXT NOT NULL,
+    hints TEXT NOT NULL,
+    expected_output TEXT,
+    test_cases TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS quiz_problems_quiz ON quiz_problems (quiz_id, position);
+
 -- Alumnos que han entrado alguna vez en la sala (para la clasificación).
 CREATE TABLE IF NOT EXISTS room_students (
     room TEXT NOT NULL,

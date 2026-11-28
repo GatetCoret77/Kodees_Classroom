@@ -40,10 +40,10 @@ export default function TeacherDashboard({ room }: TeacherDashboardProps) {
             <div className="mb-4 flex items-center justify-between">
               <p className="text-slate-500">{students.length} alumnes connectats</p>
               <Link
-                to={`/teacher/ide?room=${encodeURIComponent(room)}`}
+                to="/teacher/hub"
                 className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
               >
-                Torna a l'IDE
+                Torna als meus tests
               </Link>
             </div>
             <StudentGrid students={students} />
