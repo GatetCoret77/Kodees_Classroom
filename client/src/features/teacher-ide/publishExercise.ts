@@ -1,6 +1,6 @@
-import { pythonRunner } from '../../lib/python-runner/pythonRunner'
 import { socket } from '../../lib/socket'
-import type { CodeFile, ExercisePrepareReply } from '../../types'
+import type { CodeFile, ExercisePrepareReply, TestCase, TestCasesReply, TestInput } from '../../types'
+import { computeTestCases } from './verifyExercise'
 
 const PUBLISH_TIMEOUT_MS = 10_000
 
@@ -9,23 +9,33 @@ export interface PublishedExercise {
   hints: string[]
   /** false si no se ha podido calcular la salida esperada (sin IA) */
   autoChecked: boolean
+  testNames: string[]
 }
 
 /**
  * Envía el ejercicio a la clase: la IA prepara título, pistas y una versión corregida;
  * la versión corregida se ejecuta aquí para saber qué salida tiene que conseguir el alumno.
+ * También se piden pruebas con casos límite; si algún error no hace fallar ninguna, no se envía.
  */
 export async function publishExercise(room: string, files: CodeFile[]): Promise<PublishedExercise> {
   const prepared = await prepareExercise(files)
-  const expectedOutput = prepared.solutionFiles ? await runSolution(prepared.solutionFiles) : null
+  const testCases: TestCase[] = prepared.solutionFiles
+    ? await computeTestCases(files, prepared.solutionFiles, await requestExtraTests(prepared.solutionFiles))
+    : []
   await socket.timeout(PUBLISH_TIMEOUT_MS).emitWithAck('exercise:publish', {
     room,
     title: prepared.title,
     files,
     hints: prepared.hints,
-    expectedOutput,
+    expectedOutput: testCases[0]?.expectedOutput ?? null,
+    testCases,
   })
-  return { title: prepared.title, hints: prepared.hints, autoChecked: expectedOutput !== null }
+  return {
+    title: prepared.title,
+    hints: prepared.hints,
+    autoChecked: testCases.length > 0,
+    testNames: testCases.map((testCase) => testCase.name),
+  }
 }
 
 async function prepareExercise(files: CodeFile[]): Promise<ExercisePrepareReply> {
@@ -38,12 +48,12 @@ async function prepareExercise(files: CodeFile[]): Promise<ExercisePrepareReply>
   return response.json() as Promise<ExercisePrepareReply>
 }
 
-async function runSolution(files: CodeFile[]): Promise<string> {
-  const entry = files.some((file) => file.name === 'main.py') ? 'main.py' : (files[0]?.name ?? '')
-  let stdout = ''
-  const outcome = await pythonRunner.run(files, entry, { onStdout: (text) => (stdout += text), onStderr: () => {} })
-  if (outcome.status !== 'ok') {
-    throw new Error("La versió corregida que ha generat la IA no s'executa bé. Torna-ho a provar.")
-  }
-  return stdout
+async function requestExtraTests(solutionFiles: CodeFile[]): Promise<TestInput[]> {
+  const response = await fetch('/api/teacher/exercise/tests', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ files: solutionFiles }),
+  })
+  if (!response.ok) throw new Error(`No s'han pogut crear les proves (${response.status})`)
+  return ((await response.json()) as TestCasesReply).tests
 }

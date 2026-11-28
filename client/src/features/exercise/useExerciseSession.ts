@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { socket } from '../../lib/socket'
 import type { AttemptResult, CodeFile, Exercise, LeaderboardRow } from '../../types'
+import { type CheckOutcome, buildCheckFeedback } from './checkFeedback'
 import { fetchRoomExercise } from './fetchRoomExercise'
+import { runExerciseTests } from './runExerciseTests'
 
 const ATTEMPT_TIMEOUT_MS = 5000
 
@@ -13,7 +15,8 @@ export interface ExerciseSession {
   /** Clasificación final: solo llega cuando el profesor la enseña a la clase */
   finalLeaderboard: LeaderboardRow[] | null
   closeLeaderboard: () => void
-  submitAttempt: (files: CodeFile[], output: string, failed: boolean) => Promise<AttemptResult | null>
+  /** Ejecuta las pruebas, envía el intento y devuelve el mensaje para el alumno */
+  check: (run: { files: CodeFile[]; stdout: string; failed: boolean }) => Promise<CheckOutcome>
 }
 
 /** Sesión del alumno en la sala: ejercicio actual, ejercicios nuevos del profesor y correcciones. */
@@ -53,12 +56,13 @@ export function useExerciseSession(
     }
   }, [room, name, onFilesAssigned])
 
-  const submitAttempt = async (files: CodeFile[], output: string, failed: boolean) => {
+  const submitAttempt = async (files: CodeFile[], output: string, failed: boolean): Promise<AttemptResult | null> => {
     if (!exercise || solved) return null
+    const testOutputs = await runExerciseTests(exercise.tests, files, { output, failed })
     try {
       const result = await socket
         .timeout(ATTEMPT_TIMEOUT_MS)
-        .emitWithAck('exercise:attempt', { exerciseId: exercise.id, files, output, failed })
+        .emitWithAck('exercise:attempt', { exerciseId: exercise.id, files, output, failed, testOutputs })
       if (result.success) setSolved(true)
       return result
     } catch {
@@ -67,5 +71,8 @@ export function useExerciseSession(
     }
   }
 
-  return { exercise, solved, loadError, finalLeaderboard, closeLeaderboard: () => setFinalLeaderboard(null), submitAttempt }
+  const check = async (run: { files: CodeFile[]; stdout: string; failed: boolean }) =>
+    buildCheckFeedback(await submitAttempt(run.files, run.stdout, run.failed))
+
+  return { exercise, solved, loadError, finalLeaderboard, closeLeaderboard: () => setFinalLeaderboard(null), check }
 }

@@ -2,26 +2,9 @@ import { useSearchParams } from 'react-router-dom'
 import FinalLeaderboard from '../features/exercise/components/FinalLeaderboard'
 import WaitingForTeacher from '../features/exercise/components/WaitingForTeacher'
 import { useExerciseSession } from '../features/exercise/useExerciseSession'
-import Ide, { type CheckFeedback, type FinishedRun } from '../features/ide/Ide'
+import Ide from '../features/ide/Ide'
 import { useWorkspace } from '../features/ide/useWorkspace'
 import TutorPanel from '../features/tutor/components/TutorPanel'
-
-const SOLVED: CheckFeedback = {
-  verdict: 'solved',
-  message: "✓ Correcte! El programa ja està corregit del tot: has resolt l'exercici.",
-}
-const NOT_SOLVED: CheckFeedback = {
-  verdict: 'not-solved',
-  message: "✗ Encara no està corregit del tot: la sortida no és l'esperada. Continua provant!",
-}
-const NOT_CHECKABLE: CheckFeedback = {
-  verdict: 'unavailable',
-  message: 'Aquest exercici no es pot comprovar automàticament. Pregunta-ho al professor.',
-}
-const SERVER_UNREACHABLE: CheckFeedback = {
-  verdict: 'unavailable',
-  message: "No s'ha pogut contactar amb el servidor. Torna-ho a provar d'aquí a una estona.",
-}
 
 export default function Student() {
   const [params] = useSearchParams()
@@ -30,18 +13,11 @@ export default function Student() {
   const workspace = useWorkspace([])
   const session = useExerciseSession(room, name, workspace.replaceFiles)
 
-  const checkSubmission = async (run: FinishedRun): Promise<CheckFeedback> => {
-    const result = await session.submitAttempt(run.files, run.stdout, run.failed)
-    if (!result) return SERVER_UNREACHABLE
-    if (!result.checked) return NOT_CHECKABLE
-    return result.success ? SOLVED : NOT_SOLVED
-  }
-
   return (
     <>
       <Ide
         workspace={workspace}
-        onCheck={checkSubmission}
+        onCheck={session.check}
         solved={session.solved}
         editorOverlay={session.solved && <WaitingForTeacher />}
         renderSidePanel={(controls) => (
