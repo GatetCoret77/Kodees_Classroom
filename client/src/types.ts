@@ -29,6 +29,17 @@ export interface ChatMessage {
   content: string
 }
 
+export type RoomChatRole = 'student' | 'teacher'
+
+export interface RoomChatMessage {
+  id: string
+  senderId: string
+  sender: string
+  role: RoomChatRole
+  content: string
+  sentAt: string
+}
+
 export interface CodeError {
   file: string
   line: number
@@ -135,6 +146,8 @@ export interface LeaderboardRow {
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
   'student:join': (p: { room: string; name: string }) => void
+  'room-chat:join': (p: { room: string; name: string; role: RoomChatRole }) => void
+  'room-chat:send': (p: { content: string }, ack: (r: { sent: boolean }) => void) => void
   // hintsUsed = total de pistas abiertas en el problema (no la posición de la última)
   'hint:reveal': (p: { levelId: string; hintsUsed: number }) => void
   /** error: el profesor no ha iniciado sesión o la sala no es suya */
@@ -146,6 +159,8 @@ export interface ClientToServer {
 
 export interface ServerToClient {
   'room:state': (p: { room: string; students: StudentState[] }) => void
+  'room-chat:history': (p: { messages: RoomChatMessage[] }) => void
+  'room-chat:message': (p: RoomChatMessage) => void
   /** El profesor no puede entrar en la sala (sin sesión o es de otro profesor) */
   'room:denied': (p: { room: string; reason: string }) => void
   'exercise:assigned': (p: Exercise) => void
