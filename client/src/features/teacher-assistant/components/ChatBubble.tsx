@@ -1,0 +1,32 @@
+import type { ChatEntry } from '../useTeacherAssistant'
+
+interface ChatBubbleProps {
+  entry: ChatEntry
+}
+
+export default function ChatBubble({ entry }: ChatBubbleProps) {
+  if (entry.role === 'user') {
+    return <li className="ml-8 rounded-lg bg-ide-accent px-3 py-2 text-sm leading-relaxed text-white">{entry.content}</li>
+  }
+
+  return (
+    <li className="mr-4 space-y-2 rounded-lg bg-ide-bg px-3 py-2 text-sm leading-relaxed">
+      <p className={entry.failed ? 'text-ide-error' : undefined}>{entry.content}</p>
+      {entry.changedFiles && entry.changedFiles.length > 0 && (
+        <p className="text-xs text-ide-success">✓ Código actualizado: {entry.changedFiles.join(', ')}</p>
+      )}
+      {entry.errors && entry.errors.length > 0 && (
+        <ul className="space-y-1.5 border-t border-ide-border pt-2">
+          {entry.errors.map((error, index) => (
+            <li key={index} className="flex gap-2 text-xs">
+              <span className="shrink-0 rounded bg-ide-error/20 px-1.5 py-0.5 font-mono text-ide-error">
+                {error.file}:{error.line}
+              </span>
+              <span className="text-ide-muted">{error.message}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}

@@ -1,32 +1,41 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
-import TutorPanel from '../tutor/components/TutorPanel'
+import type { CodeError } from '../../types'
 import { type TerminalOutput, executeCommand } from './commands'
 import CodeEditor from './components/CodeEditor'
 import TerminalPanel from './components/TerminalPanel'
 import { pythonRunner } from './runner/pythonRunner'
-import { SAMPLE_FILES } from './sampleFiles'
 import type { TerminalShell } from './terminalShell'
-import { useWorkspace } from './useWorkspace'
+import type { Workspace } from './useWorkspace'
 
 const RED = '\x1b[38;2;247;84;100m'
 const GREY = '\x1b[38;2;140;143;150m'
 const RESET = '\x1b[0m'
 
-interface StudentIdeProps {
-  levelId: string
+const NO_ERRORS: CodeError[] = []
+
+export interface SidePanelControls {
+  minimized: boolean
+  onToggleMinimized: () => void
 }
 
-/** Vista del alumno: editor + terminal a la izquierda, panel de pistas a la derecha. */
-export default function StudentIde({ levelId }: StudentIdeProps) {
-  const workspace = useWorkspace(SAMPLE_FILES)
-  const shellRef = useRef<TerminalShell | null>(null)
-  const hintsPanelRef = usePanelRef()
-  const [hintsMinimized, setHintsMinimized] = useState(false)
+interface IdeProps {
+  workspace: Workspace
+  /** Errores a marcar en el editor (los usa el IDE del profesor) */
+  errorMarkers?: CodeError[]
+  /** Panel de la derecha: pistas para el alumno, chat con la IA para el profesor */
+  renderSidePanel: (controls: SidePanelControls) => ReactNode
+}
 
-  const toggleHintsMinimized = () => {
-    if (hintsPanelRef.current?.isCollapsed()) hintsPanelRef.current.expand()
-    else hintsPanelRef.current?.collapse()
+/** IDE compartido: editor + terminal a la izquierda y un panel lateral minimizable a la derecha. */
+export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePanel }: IdeProps) {
+  const shellRef = useRef<TerminalShell | null>(null)
+  const sidePanelRef = usePanelRef()
+  const [sidePanelMinimized, setSidePanelMinimized] = useState(false)
+
+  const toggleSidePanel = () => {
+    if (sidePanelRef.current?.isCollapsed()) sidePanelRef.current.expand()
+    else sidePanelRef.current?.collapse()
   }
 
   const out: TerminalOutput = useMemo(
@@ -71,6 +80,7 @@ export default function StudentIde({ levelId }: StudentIdeProps) {
                 activeFile={workspace.activeFile}
                 onOpen={workspace.openFile}
                 onChange={workspace.updateFile}
+                errorMarkers={errorMarkers}
               />
             </Panel>
             <ResizeHandle orientation="horizontal" />
@@ -81,15 +91,15 @@ export default function StudentIde({ levelId }: StudentIdeProps) {
         </Panel>
         <ResizeHandle orientation="vertical" />
         <Panel
-          panelRef={hintsPanelRef}
+          panelRef={sidePanelRef}
           defaultSize="28"
           minSize="18"
           collapsible
           collapsedSize="64px"
           // También se minimiza arrastrando el separador, así que el estado se lee del panel
-          onResize={() => setHintsMinimized(hintsPanelRef.current?.isCollapsed() ?? false)}
+          onResize={() => setSidePanelMinimized(sidePanelRef.current?.isCollapsed() ?? false)}
         >
-          <TutorPanel levelId={levelId} minimized={hintsMinimized} onToggleMinimized={toggleHintsMinimized} />
+          {renderSidePanel({ minimized: sidePanelMinimized, onToggleMinimized: toggleSidePanel })}
         </Panel>
       </Group>
     </div>

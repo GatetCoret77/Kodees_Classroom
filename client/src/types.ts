@@ -23,6 +23,31 @@ export interface FaqItem {
   code: string | null
 }
 
+// --- Ficheros de código y asistente del profesor (REST, espejo de models.py) ---
+
+export interface CodeFile {
+  name: string
+  content: string
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface CodeError {
+  file: string
+  line: number
+  message: string
+}
+
+export interface AssistantReply {
+  reply: string
+  /** Vacío si el asistente no ha cambiado el código */
+  files: CodeFile[]
+  errors: CodeError[]
+}
+
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
   'student:join': (p: { room: string; name: string }) => void

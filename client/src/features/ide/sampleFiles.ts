@@ -1,4 +1,4 @@
-import type { CodeFile } from './useWorkspace'
+import type { CodeFile } from '../../types'
 
 // Código inicial provisional. Más adelante los ejercicios vendrán del backend.
 export const SAMPLE_FILES: CodeFile[] = [
