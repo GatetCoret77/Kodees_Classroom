@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useRef } from 'react'
-import { Group, Panel, Separator } from 'react-resizable-panels'
-import HintsPanel from '../tutor/components/HintsPanel'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
+import TutorPanel from '../tutor/components/TutorPanel'
 import { type TerminalOutput, executeCommand } from './commands'
 import CodeEditor from './components/CodeEditor'
 import TerminalPanel from './components/TerminalPanel'
@@ -21,6 +21,13 @@ interface StudentIdeProps {
 export default function StudentIde({ levelId }: StudentIdeProps) {
   const workspace = useWorkspace(SAMPLE_FILES)
   const shellRef = useRef<TerminalShell | null>(null)
+  const hintsPanelRef = usePanelRef()
+  const [hintsMinimized, setHintsMinimized] = useState(false)
+
+  const toggleHintsMinimized = () => {
+    if (hintsPanelRef.current?.isCollapsed()) hintsPanelRef.current.expand()
+    else hintsPanelRef.current?.collapse()
+  }
 
   const out: TerminalOutput = useMemo(
     () => ({
@@ -73,8 +80,16 @@ export default function StudentIde({ levelId }: StudentIdeProps) {
           </Group>
         </Panel>
         <ResizeHandle orientation="vertical" />
-        <Panel defaultSize="28" minSize="18">
-          <HintsPanel levelId={levelId} />
+        <Panel
+          panelRef={hintsPanelRef}
+          defaultSize="28"
+          minSize="18"
+          collapsible
+          collapsedSize="64px"
+          // También se minimiza arrastrando el separador, así que el estado se lee del panel
+          onResize={() => setHintsMinimized(hintsPanelRef.current?.isCollapsed() ?? false)}
+        >
+          <TutorPanel levelId={levelId} minimized={hintsMinimized} onToggleMinimized={toggleHintsMinimized} />
         </Panel>
       </Group>
     </div>

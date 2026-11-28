@@ -17,6 +17,12 @@ export interface Level {
   hints: string[]
 }
 
+export interface FaqItem {
+  question: string
+  answer: string
+  code: string | null
+}
+
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
   'student:join': (p: { room: string; name: string }) => void

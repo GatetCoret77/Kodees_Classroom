@@ -1,11 +1,12 @@
 interface PetCharacterProps {
   talking: boolean
+  small?: boolean
 }
 
 // Dibujo provisional de la mascota. Para cambiarla basta con sustituir este componente.
-export default function PetCharacter({ talking }: PetCharacterProps) {
+export default function PetCharacter({ talking, small = false }: PetCharacterProps) {
   return (
-    <svg viewBox="0 0 64 72" className="h-20 w-auto animate-pet-float" aria-hidden="true">
+    <svg viewBox="0 0 64 72" className={`${small ? 'h-11' : 'h-20'} w-auto animate-pet-float`} aria-hidden="true">
       <line x1="32" y1="6" x2="32" y2="16" stroke="#8c8f96" strokeWidth="2" />
       <circle cx="32" cy="6" r="4" fill={talking ? '#5fb865' : '#8c8f96'} />
       <rect x="8" y="16" width="48" height="40" rx="16" fill="#3574f0" />

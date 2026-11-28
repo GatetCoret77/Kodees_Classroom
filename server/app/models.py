@@ -24,3 +24,9 @@ class Level(BaseModel):
 class HintRevealPayload(BaseModel):
     levelId: str
     hintsUsed: int
+
+
+class FaqItem(BaseModel):
+    question: str
+    answer: str
+    code: str | None = None

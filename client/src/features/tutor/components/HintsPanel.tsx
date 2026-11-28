@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { socket } from '../../../lib/socket'
 import type { Level } from '../../../types'
 import { fetchLevel } from '../fetchLevel'
-import Pet from './Pet'
+import PetChat, { type PetMessage } from './PetChat'
 
 const PET_GREETING = "Hola! Sóc aquí per ajudar-te. Si t'encalles, demana'm una pista."
 const PET_LOADING = 'Un moment, estic llegint el problema…'
@@ -17,7 +17,6 @@ export default function HintsPanel({ levelId }: HintsPanelProps) {
   const [level, setLevel] = useState<Level | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [hintsUsed, setHintsUsed] = useState(0)
-  const listRef = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -32,20 +31,8 @@ export default function HintsPanel({ levelId }: HintsPanelProps) {
     }
   }, [levelId])
 
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
-  }, [hintsUsed])
-
   const totalHints = level?.hints.length ?? 0
-  const revealedHints = level?.hints.slice(0, hintsUsed) ?? []
-
-  const petMessage = loadError
-    ? PET_LOAD_ERROR
-    : !level
-      ? PET_LOADING
-      : hintsUsed === 0
-        ? PET_GREETING
-        : level.hints[hintsUsed - 1]
+  const petMessages = buildPetMessages(level, loadError, hintsUsed)
 
   const revealNextHint = () => {
     if (hintsUsed >= totalHints) return
@@ -55,22 +42,8 @@ export default function HintsPanel({ levelId }: HintsPanelProps) {
   }
 
   return (
-    <aside className="flex h-full flex-col bg-ide-panel">
-      <header className="flex h-9 shrink-0 items-center border-b border-ide-border px-3 text-xs font-semibold uppercase tracking-wide text-ide-muted">
-        Pistes
-      </header>
-
-      <Pet message={petMessage} />
-
-      <ol ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-3">
-        {loadError && <p className="text-sm text-ide-error">{loadError}</p>}
-        {revealedHints.map((hint, index) => (
-          <li key={index} className="rounded-lg bg-ide-bg px-3 py-2 text-sm leading-relaxed">
-            <span className="mb-1 block text-xs font-semibold text-ide-muted">Pista {index + 1}</span>
-            {hint}
-          </li>
-        ))}
-      </ol>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <PetChat messages={petMessages} />
 
       <div className="border-t border-ide-border p-3">
         <button
@@ -81,6 +54,13 @@ export default function HintsPanel({ levelId }: HintsPanelProps) {
           {level && hintsUsed >= totalHints ? 'No queden més pistes' : `Mostra una pista (${hintsUsed}/${totalHints})`}
         </button>
       </div>
-    </aside>
+    </div>
   )
+}
+
+function buildPetMessages(level: Level | null, loadError: string | null, hintsUsed: number): PetMessage[] {
+  if (loadError) return [{ text: PET_LOAD_ERROR }]
+  if (!level) return [{ text: PET_LOADING }]
+  const hints = level.hints.slice(0, hintsUsed).map((text, index) => ({ label: `Pista ${index + 1}`, text }))
+  return [{ text: PET_GREETING }, ...hints]
 }
