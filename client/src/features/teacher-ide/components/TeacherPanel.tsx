@@ -23,7 +23,7 @@ interface TeacherPanelProps {
 /** Panel lateral del IDE del profesor: chat con la IA y clasificación en directo de la sala. */
 export default function TeacherPanel({ room, assistant, hasCode, minimized, onToggleMinimized }: TeacherPanelProps) {
   const [activeTab, setActiveTab] = useState<TeacherTab>('assistant')
-  const students = useRoomStudents(room)
+  const { students, deniedReason } = useRoomStudents(room)
 
   if (minimized) {
     return (
@@ -80,6 +80,12 @@ export default function TeacherPanel({ room, assistant, hasCode, minimized, onTo
           </button>
         </div>
       </header>
+
+      {deniedReason && (
+        <p role="alert" className="border-b border-ide-border bg-ide-error/15 px-3 py-2 text-sm text-ide-error">
+          {deniedReason} Crea una sala nova des de l'inici.
+        </p>
+      )}
 
       {/* El chat se oculta en vez de desmontarse para no perder la conversación */}
       <div role="tabpanel" className={activeTab === 'assistant' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>

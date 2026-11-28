@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import TeacherAccount from '../features/auth/TeacherAccount'
 import HomeHeader from '../features/home/components/HomeHeader'
 import StudentJoinCard from '../features/home/components/StudentJoinCard'
 
@@ -15,8 +16,9 @@ export default function Home() {
       <HomeHeader onCreateRoom={createRoom} />
 
       <section className="mx-auto flex min-h-[calc(100vh-77px)] max-w-6xl items-center justify-center px-6 py-10">
-        <div className="flex w-full justify-center">
+        <div className="flex w-full flex-col items-center justify-center gap-4">
           <StudentJoinCard onJoin={joinRoom} />
+          <TeacherAccount />
         </div>
       </section>
     </main>

@@ -1,9 +1,9 @@
 import json
 import re
-import sqlite3
 import uuid
+from typing import Any
 
-from ..db import conn
+from ..db import pool
 from ..models import (
     AttemptResult,
     CodeFile,
@@ -21,7 +21,7 @@ from .levels import load_level
 DEFAULT_LEVEL_ID = "average"
 
 
-def create_exercise(payload: ExercisePublishPayload) -> ExerciseDefinition:
+async def create_exercise(payload: ExercisePublishPayload) -> ExerciseDefinition:
     exercise = ExerciseDefinition(
         id=uuid.uuid4().hex[:8],
         title=payload.title,
@@ -30,29 +30,30 @@ def create_exercise(payload: ExercisePublishPayload) -> ExerciseDefinition:
         expected_output=payload.expectedOutput,
         test_cases=payload.testCases,
     )
-    conn.execute(
-        "INSERT INTO exercises (id, room, title, files, hints, expected_output, test_cases)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (
-            exercise.id,
-            payload.room,
-            exercise.title,
-            json.dumps([file.model_dump() for file in exercise.files]),
-            json.dumps(exercise.hints),
-            exercise.expected_output,
-            json.dumps([case.model_dump() for case in exercise.test_cases]),
-        ),
-    )
-    conn.commit()
+    async with pool.connection() as conn:
+        await conn.execute(
+            "INSERT INTO exercises (id, room, title, files, hints, expected_output, test_cases)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (
+                exercise.id,
+                payload.room,
+                exercise.title,
+                json.dumps([file.model_dump() for file in exercise.files]),
+                json.dumps(exercise.hints),
+                exercise.expected_output,
+                json.dumps([case.model_dump() for case in exercise.test_cases]),
+            ),
+        )
     return exercise
 
 
-def get_current_exercise(room: str) -> ExerciseDefinition:
+async def get_current_exercise(room: str) -> ExerciseDefinition:
     """El último ejercicio enviado a la sala o, si no hay ninguno, el de bienvenida."""
-    row = conn.execute(
-        "SELECT * FROM exercises WHERE room = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
-        (room,),
-    ).fetchone()
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT * FROM exercises WHERE room = %s ORDER BY created_at DESC LIMIT 1", (room,)
+        )
+        row = await cursor.fetchone()
     if row is None:
         default = load_level(DEFAULT_LEVEL_ID)
         assert default is not None, "Falta data/levels/average.json"
@@ -60,8 +61,10 @@ def get_current_exercise(room: str) -> ExerciseDefinition:
     return _row_to_exercise(row)
 
 
-def find_exercise(exercise_id: str) -> ExerciseDefinition | None:
-    row = conn.execute("SELECT * FROM exercises WHERE id = ?", (exercise_id,)).fetchone()
+async def find_exercise(exercise_id: str) -> ExerciseDefinition | None:
+    async with pool.connection() as conn:
+        cursor = await conn.execute("SELECT * FROM exercises WHERE id = %s", (exercise_id,))
+        row = await cursor.fetchone()
     return _row_to_exercise(row) if row else load_level(exercise_id)
 
 
@@ -71,7 +74,7 @@ def to_public(exercise: ExerciseDefinition) -> Exercise:
     return Exercise(**public, tests=tests)
 
 
-def check_attempt(
+async def check_attempt(
     room: str,
     student: str,
     exercise_id: str,
@@ -81,11 +84,11 @@ def check_attempt(
     test_outputs: list[TestOutput],
 ) -> AttemptResult:
     """Compara la salida del alumno con la esperada y guarda el intento."""
-    exercise = find_exercise(exercise_id)
+    exercise = await find_exercise(exercise_id)
     if exercise is None or exercise.expected_output is None:
         return AttemptResult(checked=False, success=False)
     # Ya resuelto: no se vuelve a corregir ni suma intentos
-    if has_solved(room, student, exercise_id):
+    if await has_solved(room, student, exercise_id):
         return AttemptResult(checked=True, success=True)
     # Si el código no ha cambiado no puede estar arreglado, aunque la salida coincida: pasa en
     # ejercicios cuyos errores no se notan en lo que imprime el programa
@@ -98,11 +101,13 @@ def check_attempt(
         test_results = []
         outputs_match = not failed and same_output(output, exercise.expected_output)
     success = outputs_match and not unchanged
-    conn.execute(
-        "INSERT INTO attempts (room, student, level_id, program, success) VALUES (?, ?, ?, ?, ?)",
-        (room, student, exercise_id, json.dumps([f.model_dump() for f in files]), int(success)),
-    )
-    conn.commit()
+    program = json.dumps([file.model_dump() for file in files])
+    async with pool.connection() as conn:
+        await conn.execute(
+            "INSERT INTO attempts (room, student, level_id, program, success)"
+            " VALUES (%s, %s, %s, %s, %s)",
+            (room, student, exercise_id, program, success),
+        )
     return AttemptResult(checked=True, success=success, testResults=test_results)
 
 
@@ -124,12 +129,14 @@ def same_output(output: str, expected: str) -> bool:
     return normalize_output(output) == normalize_output(expected)
 
 
-def has_solved(room: str, student: str, exercise_id: str) -> bool:
-    row = conn.execute(
-        "SELECT 1 FROM attempts WHERE room = ? AND student = ? AND level_id = ? AND success = 1",
-        (room, student, exercise_id),
-    ).fetchone()
-    return row is not None
+async def has_solved(room: str, student: str, exercise_id: str) -> bool:
+    async with pool.connection() as conn:
+        cursor = await conn.execute(
+            "SELECT 1 FROM attempts"
+            " WHERE room = %s AND student = %s AND level_id = %s AND success",
+            (room, student, exercise_id),
+        )
+        return await cursor.fetchone() is not None
 
 
 def code_signature(files: list[CodeFile]) -> str:
@@ -146,7 +153,7 @@ def normalize_output(text: str) -> str:
     return "\n".join(line.rstrip() for line in text.strip().splitlines())
 
 
-def _row_to_exercise(row: sqlite3.Row) -> ExerciseDefinition:
+def _row_to_exercise(row: dict[str, Any]) -> ExerciseDefinition:
     return ExerciseDefinition(
         id=row["id"],
         title=row["title"],

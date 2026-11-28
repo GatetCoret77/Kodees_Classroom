@@ -1,0 +1,38 @@
+# Despliegue: la app + Caddy delante para tener HTTPS automático.
+# Uso en el servidor:  docker compose up -d --build   (todo se lee del .env)
+services:
+  app:
+    build:
+      context: .
+      # El cliente se compila con la configuración de Auth0 (ver Dockerfile)
+      args:
+        VITE_AUTH0_DOMAIN: ${VITE_AUTH0_DOMAIN:-}
+        VITE_AUTH0_CLIENT_ID: ${VITE_AUTH0_CLIENT_ID:-}
+        VITE_AUTH0_AUDIENCE: ${VITE_AUTH0_AUDIENCE:-}
+    env_file: .env
+    restart: unless-stopped
+    # Caddy espera a que la app responda, así no da 502 justo después de arrancar
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3001/api/health')"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2.10-alpine
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Falta DOMAIN al .env (p. ex. 1.2.3.4.sslip.io)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

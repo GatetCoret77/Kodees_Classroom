@@ -1,0 +1,6 @@
+# Caddy obtiene el certificado HTTPS de Let's Encrypt para DOMAIN y reenvía todo a la app
+# (incluido el WebSocket de Socket.IO).
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:3001
+}

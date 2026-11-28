@@ -5,33 +5,25 @@ from openai import OpenAIError
 from pydantic import BaseModel
 
 from .. import ai
+from .agent_instructions import PROBLEM_MAKER, load_agent_instructions
 from ..config import settings
 from ..models import AssistantReply, AssistantRequest, CodeError, CodeFile
 
 FALLBACK_PATH = Path(__file__).resolve().parents[1] / "data" / "assistant_fallback.json"
 
-# El asistente habla con el PROFESOR, no con los alumnos: aquí sí puede señalar los errores.
-# La regla de no dar la solución aplica al tutor del alumno, no a este asistente.
-TEACHER_ASSISTANT_PROMPT = """\
-Eres el asistente de un profesor de programación de secundaria en Kodee Classroom.
-Hablas con el PROFESOR, nunca con alumnos, así que puedes explicar los errores con detalle.
+# Parte fija del prompt del agente que crea problemas. Las instrucciones editables están en
+# data/agents/problem-maker.md; esto va siempre después porque el código depende de ello.
+# El asistente habla con el PROFESOR: aquí sí puede señalar los errores.
+TEACHER_ASSISTANT_FORMAT = """\
+# Response format (mandatory)
 
-Puedes hacer dos cosas:
-1. Crear o modificar ejercicios. Si el profesor pide un programa con errores, escribe un
-   programa de Python corto (10-30 líneas) para principiantes con exactamente los errores
-   pedidos (si no dice cuántos, 2 o 3). Deben ser errores típicos de alumno: acumulador mal
-   inicializado o sobrescrito, off-by-one en range, condición invertida, indentación, tipos
-   (str + int), variable sin definir... El código NO puede tener comentarios que delaten o
-   insinúen los errores. Devuelve en `files` los ficheros completos.
-2. Revisar el código actual. Si pregunta dónde están los errores, analízalo y NO lo cambies:
-   `files` debe ir vacío.
-
-En los dos casos, pon en `errors` cada error del código resultante: fichero, número de línea
-(empezando por 1), el texto exacto de esa línea en `line_text` y una explicación breve para el
-profesor. Si no hay errores, `errors` vacío.
-
-Escribe en catalán `reply` y las explicaciones de `errors`. En `reply` usa 3 frases como mucho
-y no repitas el código.
+- `files`: if you create or change the exercise, the complete files. If you only review the
+  code, empty. Unless the teacher asks otherwise, a single file named `main.py`.
+- `errors`: every error in the resulting code, with the file, the line number (starting at 1),
+  the exact text of that line in `line_text` and a short explanation for the teacher. If there
+  are no errors, empty.
+- `reply`: 3 sentences at most, without repeating the code.
+- Write `reply` and the error explanations in Catalan.
 """
 
 
@@ -67,7 +59,7 @@ async def ask_teacher_assistant(request: AssistantRequest) -> AssistantReply:
     try:
         response = await ai.client.responses.parse(
             model=settings.openai_model,
-            instructions=TEACHER_ASSISTANT_PROMPT + render_files(request.files),
+            instructions=build_teacher_assistant_prompt(request.files),
             input=[message.model_dump() for message in request.messages],
             text_format=_AssistantDraft,
         )
@@ -81,11 +73,16 @@ async def ask_teacher_assistant(request: AssistantRequest) -> AssistantReply:
     return AssistantReply(reply=draft.reply, files=new_files, errors=errors)
 
 
+def build_teacher_assistant_prompt(files: list[CodeFile]) -> str:
+    instructions = load_agent_instructions(PROBLEM_MAKER)
+    return f"{instructions}\n\n{TEACHER_ASSISTANT_FORMAT}{render_files(files)}"
+
+
 def render_files(files: list[CodeFile]) -> str:
     """Ficheros con número de línea, para que el modelo pueda citar líneas con precisión."""
     if not files:
-        return "\nEl profesor todavía no tiene código."
-    parts = ["\nCódigo actual del profesor:"]
+        return "\nThe teacher has no code yet."
+    parts = ["\nThe teacher's current code:"]
     for file in files:
         numbered = "\n".join(
             f"{number:>3} | {line}" for number, line in enumerate(file.content.splitlines(), 1)

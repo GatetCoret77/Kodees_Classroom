@@ -9,7 +9,7 @@ interface TeacherDashboardProps {
 }
 
 export default function TeacherDashboard({ room }: TeacherDashboardProps) {
-  const students = useRoomStudents(room)
+  const { students, deniedReason } = useRoomStudents(room)
   const [chatMinimized, setChatMinimized] = useState(false)
 
   return (
@@ -31,17 +31,24 @@ export default function TeacherDashboard({ room }: TeacherDashboardProps) {
           </p>
         </header>
 
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-slate-500">{students.length} alumnes connectats</p>
-          <Link
-            to={`/teacher/ide?room=${encodeURIComponent(room)}`}
-            className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
-          >
-            Torna a l'IDE
-          </Link>
-        </div>
-
-        <StudentGrid students={students} />
+        {deniedReason ? (
+          <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">
+            {deniedReason}
+          </p>
+        ) : (
+          <>
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-slate-500">{students.length} alumnes connectats</p>
+              <Link
+                to={`/teacher/ide?room=${encodeURIComponent(room)}`}
+                className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
+              >
+                Torna a l'IDE
+              </Link>
+            </div>
+            <StudentGrid students={students} />
+          </>
+        )}
       </main>
     </div>
   )

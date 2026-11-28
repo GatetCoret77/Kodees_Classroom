@@ -1,3 +1,4 @@
+import { authHeaders } from '../../lib/authToken'
 import { socket } from '../../lib/socket'
 import type { CodeFile, ExercisePrepareReply, TestCase, TestCasesReply, TestInput } from '../../types'
 import { computeTestCases } from './verifyExercise'
@@ -22,7 +23,7 @@ export async function publishExercise(room: string, files: CodeFile[]): Promise<
   const testCases: TestCase[] = prepared.solutionFiles
     ? await computeTestCases(files, prepared.solutionFiles, await requestExtraTests(prepared.solutionFiles))
     : []
-  await socket.timeout(PUBLISH_TIMEOUT_MS).emitWithAck('exercise:publish', {
+  const published = await socket.timeout(PUBLISH_TIMEOUT_MS).emitWithAck('exercise:publish', {
     room,
     title: prepared.title,
     files,
@@ -30,6 +31,7 @@ export async function publishExercise(room: string, files: CodeFile[]): Promise<
     expectedOutput: testCases[0]?.expectedOutput ?? null,
     testCases,
   })
+  if (published.error) throw new Error(published.error)
   return {
     title: prepared.title,
     hints: prepared.hints,
@@ -41,7 +43,7 @@ export async function publishExercise(room: string, files: CodeFile[]): Promise<
 async function prepareExercise(files: CodeFile[]): Promise<ExercisePrepareReply> {
   const response = await fetch('/api/teacher/exercise/prepare', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
     body: JSON.stringify({ files }),
   })
   if (!response.ok) throw new Error(`No s'ha pogut preparar l'exercici (${response.status})`)
@@ -51,7 +53,7 @@ async function prepareExercise(files: CodeFile[]): Promise<ExercisePrepareReply>
 async function requestExtraTests(solutionFiles: CodeFile[]): Promise<TestInput[]> {
   const response = await fetch('/api/teacher/exercise/tests', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
     body: JSON.stringify({ files: solutionFiles }),
   })
   if (!response.ok) throw new Error(`No s'han pogut crear les proves (${response.status})`)
