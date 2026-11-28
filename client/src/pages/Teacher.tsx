@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { socket } from '../lib/socket'
-import type { StudentState } from '../../../shared/types'
+import type { StudentState } from '../types'
 
 export default function Teacher() {
   const [params] = useSearchParams()

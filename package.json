@@ -1,14 +1,13 @@
 {
-  "name": "debug-detective",
+  "name": "kodee-classroom",
   "private": true,
   "workspaces": [
-    "client",
-    "server"
+    "client"
   ],
   "scripts": {
-    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
-    "build": "npm run build -w client",
-    "start": "npm run start -w server"
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev:server\" \"npm run dev -w client\"",
+    "dev:server": "cd server && uv run uvicorn app.main:asgi --reload --port 3001 --host 0.0.0.0",
+    "build": "npm run build -w client"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

@@ -10,7 +10,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-8 p-6">
-      <h1 className="text-center text-4xl font-bold">🕵️ Debug Detective</h1>
+      <h1 className="text-center text-4xl font-bold">Kodee Classroom</h1>
 
       <section className="rounded-2xl bg-white p-6 shadow">
         <h2 className="mb-3 font-semibold">Soy alumno/a</h2>
