@@ -101,7 +101,13 @@ async def exercise_attempt(sid: str, data: dict) -> dict:
         return {"checked": False, "success": False}
     room, student = found
     result = check_attempt(
-        room, student.name, payload.exerciseId, payload.files, payload.output, payload.failed
+        room,
+        student.name,
+        payload.exerciseId,
+        payload.files,
+        payload.output,
+        payload.failed,
+        payload.testOutputs,
     )
     if result.checked:
         student.attempts += 1

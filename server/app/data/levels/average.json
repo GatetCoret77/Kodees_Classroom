@@ -13,5 +13,52 @@
     "Prova de fer la mitjana a mà amb paper. Obtens el mateix número que el programa?",
     "Revisa què val cada variable després del bucle. Pots afegir un print() per comprovar-ho."
   ],
-  "expected_output": "La mitjana és: 7.0\n"
+  "expected_output": "La mitjana és: 7.0\n",
+  "test_cases": [
+    {
+      "name": "Dades de l'enunciat",
+      "assignments": [],
+      "expectedOutput": "La mitjana és: 7.0\n"
+    },
+    {
+      "name": "Una sola nota",
+      "assignments": [
+        {
+          "variable": "notes",
+          "value": "[10]"
+        }
+      ],
+      "expectedOutput": "La mitjana és: 10.0\n"
+    },
+    {
+      "name": "Mitjana amb decimals",
+      "assignments": [
+        {
+          "variable": "notes",
+          "value": "[7, 8]"
+        }
+      ],
+      "expectedOutput": "La mitjana és: 7.5\n"
+    },
+    {
+      "name": "Totes les notes iguals",
+      "assignments": [
+        {
+          "variable": "notes",
+          "value": "[5, 5, 5, 5]"
+        }
+      ],
+      "expectedOutput": "La mitjana és: 5.0\n"
+    },
+    {
+      "name": "Notes amb zeros",
+      "assignments": [
+        {
+          "variable": "notes",
+          "value": "[0, 10, 0, 10, 0]"
+        }
+      ],
+      "expectedOutput": "La mitjana és: 4.0\n"
+    }
+  ]
 }
