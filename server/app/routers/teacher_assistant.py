@@ -17,7 +17,7 @@ async def post_assistant_message(request: AssistantRequest) -> AssistantReply:
     try:
         return await ask_teacher_assistant(request)
     except AssistantUnavailableError as error:
-        raise HTTPException(status_code=503, detail=f"El asistente no responde: {error}") from error
+        raise HTTPException(status_code=503, detail=f"L'assistent no respon: {error}") from error
 
 
 @router.post("/exercise/prepare")
@@ -25,4 +25,4 @@ async def post_prepare_exercise(request: ExercisePrepareRequest) -> ExercisePrep
     try:
         return await prepare_exercise(request.files)
     except AssistantUnavailableError as error:
-        raise HTTPException(status_code=503, detail=f"No se ha podido preparar: {error}") from error
+        raise HTTPException(status_code=503, detail=f"No s'ha pogut preparar: {error}") from error

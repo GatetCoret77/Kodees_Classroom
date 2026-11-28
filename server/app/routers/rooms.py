@@ -1,15 +1,17 @@
 from fastapi import APIRouter
 
-from ..models import Exercise, LeaderboardRow
-from ..services.exercises import get_current_exercise, to_public
+from ..models import LeaderboardRow, StudentExercise
+from ..services.exercises import get_current_exercise, has_solved, to_public
 from ..services.leaderboard import get_leaderboard
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
 
 
 @router.get("/{room}/exercise")
-async def get_room_exercise(room: str) -> Exercise:
-    return to_public(get_current_exercise(room))
+async def get_room_exercise(room: str, student: str = "") -> StudentExercise:
+    exercise = get_current_exercise(room)
+    solved = bool(student) and has_solved(room, student, exercise.id)
+    return StudentExercise(**to_public(exercise).model_dump(), solved=solved)
 
 
 @router.get("/{room}/leaderboard")

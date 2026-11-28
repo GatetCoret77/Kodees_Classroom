@@ -6,7 +6,13 @@ from .models import (
     HintRevealPayload,
     StudentState,
 )
-from .services.exercises import check_attempt, create_exercise, get_current_exercise, to_public
+from .services.exercises import (
+    check_attempt,
+    create_exercise,
+    get_current_exercise,
+    has_solved,
+    to_public,
+)
 from .services.hints import record_hints_used
 from .services.leaderboard import get_leaderboard, register_student
 
@@ -48,7 +54,11 @@ async def student_join(sid: str, data: dict) -> None:
     room, name = data["room"], data["name"]
     await sio.enter_room(sid, f"student:{room}")
     exercise_id = get_current_exercise(room).id
-    rooms.setdefault(room, {})[sid] = StudentState(id=sid, name=name, levelId=exercise_id)
+    # Si recarga la página después de resolverlo, el profesor lo sigue viendo como resuelto
+    status = "solved" if has_solved(room, name, exercise_id) else "idle"
+    rooms.setdefault(room, {})[sid] = StudentState(
+        id=sid, name=name, levelId=exercise_id, status=status
+    )
     register_student(room, name)
     await sio.save_session(sid, {"room": room})
     if room in leaderboard_revealed:

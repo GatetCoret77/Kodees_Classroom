@@ -67,11 +67,11 @@ export function useTeacherAssistant(
     try {
       const published = await publishExercise(room, files)
       const checkNote = published.autoChecked
-        ? 'Lo corregiré automáticamente cuando lo ejecuten.'
-        : 'Sin IA no puedo calcular la salida correcta, así que no se corregirá automáticamente.'
+        ? 'El corregiré automàticament quan l\'executin.'
+        : 'Sense IA no puc calcular la sortida correcta, així que no es corregirà automàticament.'
       addEntry({
         role: 'assistant',
-        content: `Ejercicio «${published.title}» enviado a la clase. ${checkNote}`,
+        content: `Exercici «${published.title}» enviat a la classe. ${checkNote}`,
         publishedHints: published.hints,
       })
     } catch (error) {

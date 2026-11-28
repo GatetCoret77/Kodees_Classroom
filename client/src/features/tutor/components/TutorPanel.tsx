@@ -13,12 +13,13 @@ const TABS: { id: TutorTab; label: string }[] = [
 interface TutorPanelProps {
   exerciseId: string | null
   hints: string[]
+  solved: boolean
   minimized: boolean
   onToggleMinimized: () => void
 }
 
 /** Panel lateral del alumno: pestañas de pistas y preguntas frecuentes, minimizable. */
-export default function TutorPanel({ exerciseId, hints, minimized, onToggleMinimized }: TutorPanelProps) {
+export default function TutorPanel({ exerciseId, hints, solved, minimized, onToggleMinimized }: TutorPanelProps) {
   const [activeTab, setActiveTab] = useState<TutorTab>('hints')
 
   if (minimized) {
@@ -68,7 +69,7 @@ export default function TutorPanel({ exerciseId, hints, minimized, onToggleMinim
 
       {/* Las pistas se ocultan en vez de desmontarse para no perder la conversación */}
       <div role="tabpanel" className={activeTab === 'hints' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
-        <HintsPanel exerciseId={exerciseId} hints={hints} />
+        <HintsPanel exerciseId={exerciseId} hints={hints} solved={solved} />
       </div>
       {activeTab === 'faq' && (
         <div role="tabpanel" className="flex min-h-0 flex-1 flex-col">

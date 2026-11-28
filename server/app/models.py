@@ -63,6 +63,12 @@ class Exercise(BaseModel):
     hints: list[str]
 
 
+class StudentExercise(Exercise):
+    """Ejercicio actual visto por un alumno concreto."""
+
+    solved: bool
+
+
 class ExerciseDefinition(Exercise):
     """Ejercicio completo, tal como se guarda en el servidor."""
 

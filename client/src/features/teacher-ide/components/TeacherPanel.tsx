@@ -8,8 +8,8 @@ import Leaderboard from './Leaderboard'
 type TeacherTab = 'assistant' | 'leaderboard'
 
 const TABS: { id: TeacherTab; label: string }[] = [
-  { id: 'assistant', label: 'Asistente' },
-  { id: 'leaderboard', label: 'Clasificación' },
+  { id: 'assistant', label: 'Assistent' },
+  { id: 'leaderboard', label: 'Classificació' },
 ]
 
 interface TeacherPanelProps {
@@ -30,8 +30,8 @@ export default function TeacherPanel({ room, assistant, hasCode, minimized, onTo
       <aside className="h-full bg-ide-panel">
         <button
           onClick={onToggleMinimized}
-          aria-label="Abrir el panel"
-          title="Abrir el panel"
+          aria-label="Obre el panell"
+          title="Obre el panell"
           className="flex h-full w-full items-start justify-center pt-3 text-xl hover:bg-ide-hover"
         >
           💬
@@ -64,7 +64,7 @@ export default function TeacherPanel({ room, assistant, hasCode, minimized, onTo
               to={`/teacher?room=${encodeURIComponent(room)}`}
               target="_blank"
               rel="noreferrer"
-              title="Código de la sala · abrir el panel de alumnos"
+              title="Codi de la sala · obre el tauler d'alumnes"
               className="rounded bg-ide-bg px-2 py-0.5 font-mono text-sm font-bold text-ide-accent hover:bg-ide-hover"
             >
               {room}
@@ -72,8 +72,8 @@ export default function TeacherPanel({ room, assistant, hasCode, minimized, onTo
           )}
           <button
             onClick={onToggleMinimized}
-            aria-label="Minimizar el panel"
-            title="Minimizar"
+            aria-label="Minimitza el panell"
+            title="Minimitza"
             className="flex h-6 w-6 items-center justify-center rounded text-base leading-none text-ide-muted hover:bg-ide-hover hover:text-ide-text"
           >
             —

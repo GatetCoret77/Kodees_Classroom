@@ -1,7 +1,8 @@
-import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import type { CodeError, CodeFile } from '../../types'
 import { type TerminalOutput, executeCommand } from './commands'
+import CheckButton from './components/CheckButton'
 import CodeEditor from './components/CodeEditor'
 import TerminalPanel from './components/TerminalPanel'
 import { pythonRunner } from '../../lib/python-runner/pythonRunner'
@@ -21,11 +22,17 @@ export interface FinishedRun {
   failed: boolean
 }
 
-/** Mensaje que se escribe en la terminal después de ejecutar (p. ej. "¡resuelto!") */
-export interface RunFeedback {
-  text: string
-  tone: 'success' | 'info'
+export type CheckVerdict = 'solved' | 'not-solved' | 'unavailable'
+
+/** Resultado de una comprobación: se escribe en la terminal y se resume junto al botón */
+export interface CheckFeedback {
+  verdict: CheckVerdict
+  message: string
 }
+
+const VERDICT_COLORS: Record<CheckVerdict, string> = { solved: GREEN, 'not-solved': RED, unavailable: GREY }
+const NOT_FINISHED_MESSAGE = "El programa no ha acabat bé, així que no s'ha pogut comprovar."
+const ALREADY_SOLVED_MESSAGE = 'Ja has resolt aquest exercici. Espera el professor: aviat arribarà el següent!'
 
 export interface SidePanelControls {
   minimized: boolean
@@ -38,15 +45,24 @@ interface IdeProps {
   errorMarkers?: CodeError[]
   /** Panel de la derecha: pistas para el alumno, chat con la IA para el profesor */
   renderSidePanel: (controls: SidePanelControls) => ReactNode
-  /** Se llama al acabar cada ejecución; lo usa el alumno para corregir el ejercicio */
-  onRunFinished?: (run: FinishedRun) => Promise<RunFeedback | null>
+  /** Si se pasa, aparece el botón "Comprovar": ejecuta el programa y lo envía a corregir */
+  onCheck?: (run: FinishedRun) => Promise<CheckFeedback>
+  /** Ejercicio ya resuelto: no se puede volver a comprobar */
+  solved?: boolean
+  /** Capa encima del editor y la terminal (p. ej. "esperant el professor") */
+  editorOverlay?: ReactNode
 }
 
 /** IDE compartido: editor + terminal a la izquierda y un panel lateral minimizable a la derecha. */
-export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePanel, onRunFinished }: IdeProps) {
+export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePanel, onCheck, solved = false, editorOverlay }: IdeProps) {
   const shellRef = useRef<TerminalShell | null>(null)
   const sidePanelRef = usePanelRef()
   const [sidePanelMinimized, setSidePanelMinimized] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [verdict, setVerdict] = useState<CheckVerdict | null>(null)
+
+  // Si el código cambia, el resultado de la última comprobación ya no vale
+  useEffect(() => setVerdict(null), [workspace.files])
 
   const toggleSidePanel = () => {
     if (sidePanelRef.current?.isCollapsed()) sidePanelRef.current.expand()
@@ -62,7 +78,8 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
     [],
   )
 
-  const runFile = async (fileName: string) => {
+  /** Ejecuta un fichero mostrando la salida en la terminal y devuelve lo que ha escrito. */
+  const runProgram = async (fileName: string) => {
     if (!pythonRunner.isReady) out.info('Carregant Python...\n')
     let stdout = ''
     const onStdout = (text: string) => {
@@ -73,9 +90,24 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
     if (outcome.error) out.error(outcome.error.text)
     if (outcome.status === 'timeout') out.error('Aturat després de 10 segons (possible bucle infinit).\n')
     if (outcome.status === 'stopped') out.info('^C Execució aturada.\n')
-    if (outcome.status !== 'ok' && outcome.status !== 'error') return
-    const feedback = await onRunFinished?.({ files: workspace.files, stdout, failed: outcome.status === 'error' })
-    if (feedback) shellRef.current?.write(`${feedback.tone === 'success' ? GREEN : GREY}${feedback.text}${RESET}\n`)
+    return { stdout, status: outcome.status }
+  }
+
+  const checkProgram = async () => {
+    if (!onCheck || checking) return
+    if (solved) return out.info(`${ALREADY_SOLVED_MESSAGE}\n`)
+    const entry = workspace.files.some((file) => file.name === 'main.py') ? 'main.py' : workspace.activeFile
+    if (!entry) return
+    const files = workspace.files
+    setChecking(true)
+    const run = await runProgram(entry)
+    const finished = run.status === 'ok' || run.status === 'error'
+    const feedback: CheckFeedback = finished
+      ? await onCheck({ files, stdout: run.stdout, failed: run.status === 'error' })
+      : { verdict: 'not-solved', message: NOT_FINISHED_MESSAGE }
+    shellRef.current?.write(`${VERDICT_COLORS[feedback.verdict]}${feedback.message}${RESET}\n`)
+    setVerdict(feedback.verdict)
+    setChecking(false)
   }
 
   const handleCommand = (line: string) =>
@@ -83,8 +115,11 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
       files: workspace.files,
       activeFile: workspace.activeFile,
       out,
-      runFile,
+      runFile: async (fileName) => {
+        await runProgram(fileName)
+      },
       clear: () => shellRef.current?.clear(),
+      check: onCheck && checkProgram,
     })
 
   const handleTerminalReady = useCallback((shell: TerminalShell) => {
@@ -95,7 +130,8 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
   return (
     <div className="h-screen bg-ide-bg font-sans text-ide-text">
       <Group orientation="horizontal" className="h-full">
-        <Panel defaultSize="72" minSize="40">
+        <Panel defaultSize="72" minSize="40" className="relative">
+          {editorOverlay}
           <Group orientation="vertical" className="h-full">
             <Panel defaultSize="65" minSize="20">
               <CodeEditor
@@ -104,6 +140,7 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
                 onOpen={workspace.openFile}
                 onChange={workspace.updateFile}
                 errorMarkers={errorMarkers}
+                toolbar={onCheck && <CheckButton checking={checking} solved={solved} verdict={verdict} onCheck={() => void shellRef.current?.execute('comprovar')} />}
               />
             </Panel>
             <ResizeHandle orientation="horizontal" />

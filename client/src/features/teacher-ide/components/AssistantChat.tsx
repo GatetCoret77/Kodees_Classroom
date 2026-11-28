@@ -3,9 +3,9 @@ import type { TeacherAssistant } from '../useTeacherAssistant'
 import ChatBubble from './ChatBubble'
 
 const SUGGESTIONS = [
-  'Crea un programa con 3 errores típicos sobre bucles',
-  'Haz un ejercicio de listas con un error de off-by-one',
-  '¿Dónde están los errores de mi código?',
+  'Crea un programa amb 3 errors típics de bucles',
+  'Fes un exercici de llistes amb un error off-by-one',
+  'On són els errors del meu codi?',
 ]
 
 interface AssistantChatProps {
@@ -37,7 +37,7 @@ export default function AssistantChat({ assistant, room, hasCode }: AssistantCha
         {entries.length === 0 && (
           <li className="space-y-2">
             <p className="text-sm text-ide-muted">
-              Pídeme un ejercicio con errores o pregúntame qué falla en el código. Marcaré los errores en el editor.
+              Demana'm un exercici amb errors o pregunta'm què falla al codi. Marcaré els errors a l'editor.
             </p>
             {SUGGESTIONS.map((suggestion) => (
               <button
@@ -53,7 +53,7 @@ export default function AssistantChat({ assistant, room, hasCode }: AssistantCha
         {entries.map((entry) => (
           <ChatBubble key={entry.id} entry={entry} />
         ))}
-        {waiting && <li className="w-fit rounded-lg bg-ide-bg px-3 py-2 text-sm text-ide-muted">Pensando…</li>}
+        {waiting && <li className="w-fit rounded-lg bg-ide-bg px-3 py-2 text-sm text-ide-muted">Pensant…</li>}
       </ol>
 
       <div className="border-t border-ide-border px-3 pt-3">
@@ -62,7 +62,7 @@ export default function AssistantChat({ assistant, room, hasCode }: AssistantCha
           disabled={!room || !hasCode || publishing || waiting}
           className="w-full rounded-md border border-ide-success px-3 py-1.5 text-sm font-medium text-ide-success hover:bg-ide-success/10 disabled:opacity-40"
         >
-          {publishing ? 'Preparando pistas y enviando…' : room ? 'Enviar a la clase' : 'Abre el IDE desde una sala para enviar'}
+          {publishing ? 'Preparant pistes i enviant…' : room ? 'Envia a la classe' : "Obre l'IDE des d'una sala per enviar"}
         </button>
       </div>
 
@@ -77,7 +77,7 @@ export default function AssistantChat({ assistant, room, hasCode }: AssistantCha
             }
           }}
           rows={2}
-          placeholder="Escribe al asistente…"
+          placeholder="Escriu a l'assistent…"
           className="flex-1 resize-none rounded-md border border-ide-border bg-ide-bg px-2 py-1.5 text-sm outline-none focus:border-ide-accent"
         />
         <button
@@ -85,7 +85,7 @@ export default function AssistantChat({ assistant, room, hasCode }: AssistantCha
           disabled={!draft.trim() || waiting}
           className="rounded-md bg-ide-accent px-3 text-sm font-medium text-white disabled:opacity-40"
         >
-          Enviar
+          Envia
         </button>
       </div>
     </div>

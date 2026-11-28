@@ -12,6 +12,8 @@ export interface CommandContext {
   out: TerminalOutput
   runFile: (fileName: string) => Promise<void>
   clear: () => void
+  /** Solo en el IDE del alumno: envía el programa a comprobar */
+  check?: () => Promise<void>
 }
 
 const HELP_TEXT = `Ordres disponibles:
@@ -21,6 +23,8 @@ const HELP_TEXT = `Ordres disponibles:
   clear             Neteja la terminal
   help              Mostra aquesta ajuda
 `
+const CHECK_HELP = `  comprovar         Comprova si l'exercici ja està corregit del tot
+`
 
 export async function executeCommand(line: string, ctx: CommandContext): Promise<void> {
   const [command, ...args] = line.split(/\s+/)
@@ -28,8 +32,11 @@ export async function executeCommand(line: string, ctx: CommandContext): Promise
 
   switch (command) {
     case 'help':
-      ctx.out.write(HELP_TEXT)
+      ctx.out.write(ctx.check ? HELP_TEXT + CHECK_HELP : HELP_TEXT)
       return
+    case 'comprovar':
+      if (ctx.check) return ctx.check()
+      break
     case 'ls':
       ctx.out.write(`${ctx.files.map((file) => file.name).join('  ')}\n`)
       return
@@ -49,7 +56,7 @@ export async function executeCommand(line: string, ctx: CommandContext): Promise
       if (!target.endsWith('.py')) return ctx.out.error(`python: '${target}' no és un fitxer de Python\n`)
       return ctx.runFile(target)
     }
-    default:
-      ctx.out.error(`${command}: ordre no trobada. Escriu 'help' per veure les ordres disponibles.\n`)
   }
+  // Ordres desconegudes, i 'comprovar' fora de l'IDE de l'alumne
+  ctx.out.error(`${command}: ordre no trobada. Escriu 'help' per veure les ordres disponibles.\n`)
 }

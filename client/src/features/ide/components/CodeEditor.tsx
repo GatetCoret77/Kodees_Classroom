@@ -1,5 +1,5 @@
 import Editor, { type BeforeMount, type Monaco } from '@monaco-editor/react'
-import { useCallback, useEffect, useRef } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef } from 'react'
 import type { CodeError, CodeFile } from '../../../types'
 import FileIcon from './FileIcon'
 
@@ -9,6 +9,8 @@ interface CodeEditorProps {
   onOpen: (name: string) => void
   onChange: (name: string, content: string) => void
   errorMarkers: CodeError[]
+  /** Acciones a la derecha de las pestañas (p. ej. el botón de comprobar) */
+  toolbar?: ReactNode
 }
 
 const MARKER_OWNER = 'kodee-errors'
@@ -22,7 +24,7 @@ const defineTheme: BeforeMount = (monaco) => {
   })
 }
 
-export default function CodeEditor({ files, activeFile, onOpen, onChange, errorMarkers }: CodeEditorProps) {
+export default function CodeEditor({ files, activeFile, onOpen, onChange, errorMarkers, toolbar }: CodeEditorProps) {
   const current = files.find((file) => file.name === activeFile)
   const monacoRef = useRef<Monaco | null>(null)
 
@@ -48,6 +50,7 @@ export default function CodeEditor({ files, activeFile, onOpen, onChange, errorM
             {file.name}
           </button>
         ))}
+        {toolbar && <div className="ml-auto flex h-full items-center">{toolbar}</div>}
       </div>
       <div className="min-h-0 flex-1">
         {current && (

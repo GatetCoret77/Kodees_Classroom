@@ -7,6 +7,8 @@ const ATTEMPT_TIMEOUT_MS = 5000
 
 export interface ExerciseSession {
   exercise: Exercise | null
+  /** Ya ha resuelto el ejercicio actual: no puede volver a enviarlo y espera al profesor */
+  solved: boolean
   loadError: string | null
   /** Clasificación final: solo llega cuando el profesor la enseña a la clase */
   finalLeaderboard: LeaderboardRow[] | null
@@ -21,41 +23,49 @@ export function useExerciseSession(
   onFilesAssigned: (files: CodeFile[]) => void,
 ): ExerciseSession {
   const [exercise, setExercise] = useState<Exercise | null>(null)
+  const [solved, setSolved] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [finalLeaderboard, setFinalLeaderboard] = useState<LeaderboardRow[] | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    const applyExercise = (next: Exercise) => {
+    const applyExercise = (next: Exercise, alreadySolved: boolean) => {
       if (cancelled) return
       setExercise(next)
+      setSolved(alreadySolved)
       setFinalLeaderboard(null)
       onFilesAssigned(next.files)
     }
+    // Un ejercicio nuevo del profesor siempre empieza sin resolver
+    const onAssigned = (next: Exercise) => applyExercise(next, false)
     const showLeaderboard = ({ rows }: { rows: LeaderboardRow[] }) => setFinalLeaderboard(rows)
 
-    socket.on('exercise:assigned', applyExercise)
+    socket.on('exercise:assigned', onAssigned)
     socket.on('leaderboard:show', showLeaderboard)
     socket.emit('student:join', { room, name })
-    fetchRoomExercise(room)
-      .then(applyExercise)
+    fetchRoomExercise(room, name)
+      .then((loaded) => applyExercise(loaded, loaded.solved))
       .catch((error: Error) => !cancelled && setLoadError(error.message))
     return () => {
       cancelled = true
-      socket.off('exercise:assigned', applyExercise)
+      socket.off('exercise:assigned', onAssigned)
       socket.off('leaderboard:show', showLeaderboard)
     }
   }, [room, name, onFilesAssigned])
 
   const submitAttempt = async (files: CodeFile[], output: string, failed: boolean) => {
-    if (!exercise) return null
+    if (!exercise || solved) return null
     try {
-      return await socket.timeout(ATTEMPT_TIMEOUT_MS).emitWithAck('exercise:attempt', { exerciseId: exercise.id, files, output, failed })
+      const result = await socket
+        .timeout(ATTEMPT_TIMEOUT_MS)
+        .emitWithAck('exercise:attempt', { exerciseId: exercise.id, files, output, failed })
+      if (result.success) setSolved(true)
+      return result
     } catch {
       // Sin respuesta del servidor: el alumno puede seguir trabajando, solo no se corrige
       return null
     }
   }
 
-  return { exercise, loadError, finalLeaderboard, closeLeaderboard: () => setFinalLeaderboard(null), submitAttempt }
+  return { exercise, solved, loadError, finalLeaderboard, closeLeaderboard: () => setFinalLeaderboard(null), submitAttempt }
 }
