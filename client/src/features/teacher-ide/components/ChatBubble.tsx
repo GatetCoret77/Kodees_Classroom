@@ -15,11 +15,11 @@ export default function ChatBubble({ entry }: ChatBubbleProps) {
       {entry.changedFiles && entry.changedFiles.length > 0 && (
         <p className="text-xs text-ide-success">✓ Codi actualitzat: {entry.changedFiles.join(', ')}</p>
       )}
-      {entry.publishedHints && entry.publishedHints.length > 0 && (
+      {entry.studentHints && entry.studentHints.length > 0 && (
         <div className="border-t border-ide-border pt-2 text-xs">
           <p className="mb-1 font-semibold text-ide-muted">Pistes que veuran els alumnes:</p>
           <ol className="list-decimal space-y-1 pl-4 text-ide-muted">
-            {entry.publishedHints.map((hint) => (
+            {entry.studentHints.map((hint) => (
               <li key={hint}>{hint}</li>
             ))}
           </ol>

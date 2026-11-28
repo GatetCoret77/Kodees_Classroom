@@ -105,15 +105,6 @@ export interface ExercisePrepareReply {
   solutionFiles: CodeFile[] | null
 }
 
-export interface ExercisePublishPayload {
-  room: string
-  title: string
-  files: CodeFile[]
-  hints: string[]
-  expectedOutput: string | null
-  testCases: TestCase[]
-}
-
 export interface TestCasesReply {
   /** Pruebas extra propuestas por la IA, sin resultado */
   tests: TestInput[]
@@ -143,6 +134,41 @@ export interface LeaderboardRow {
   attempts: number
 }
 
+// --- Hub del profesor: tests guardados (espejo de models.py) ---
+
+export interface QuizSummary {
+  id: string
+  title: string
+  problemCount: number
+  updatedAt: string
+}
+
+/** Problema tal como lo ve el profesor al editar (sin las salidas esperadas) */
+export interface QuizProblem {
+  id: string
+  title: string
+  files: CodeFile[]
+  hints: string[]
+  testNames: string[]
+  /** false si se guardó sin IA: se envía igual, pero no se corrige automáticamente */
+  autoChecked: boolean
+}
+
+export interface Quiz {
+  id: string
+  title: string
+  problems: QuizProblem[]
+}
+
+/** Problema ya preparado en el navegador del profesor (pistas, pruebas y salidas) */
+export interface QuizProblemPayload {
+  title: string
+  files: CodeFile[]
+  hints: string[]
+  expectedOutput: string | null
+  testCases: TestCase[]
+}
+
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
   'student:join': (p: { room: string; name: string }) => void
@@ -150,8 +176,8 @@ export interface ClientToServer {
   'room-chat:send': (p: { content: string }, ack: (r: { sent: boolean }) => void) => void
   // hintsUsed = total de pistas abiertas en el problema (no la posición de la última)
   'hint:reveal': (p: { levelId: string; hintsUsed: number }) => void
-  /** error: el profesor no ha iniciado sesión o la sala no es suya */
-  'exercise:publish': (p: ExercisePublishPayload, ack: (r: { exerciseId?: string; error?: string }) => void) => void
+  /** Modo jugar: envía un problema de un test guardado, sin volver a prepararlo */
+  'quiz:send-problem': (p: { room: string; quizId: string; problemId: string }, ack: (r: { exerciseId?: string; error?: string }) => void) => void
   'exercise:attempt': (p: AttemptPayload, ack: (r: AttemptResult) => void) => void
   /** El profesor termina la sesión: los alumnos ven la clasificación final */
   'session:end': (p: { room: string }) => void

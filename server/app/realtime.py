@@ -8,6 +8,7 @@ from .models import (
     AttemptPayload,
     ExercisePublishPayload,
     HintRevealPayload,
+    QuizSendPayload,
     RoomChatJoinPayload,
     RoomChatMessage,
     RoomChatSendPayload,
@@ -22,6 +23,7 @@ from .services.exercises import (
 )
 from .services.hints import record_hints_used
 from .services.leaderboard import get_leaderboard, register_student
+from .services.quizzes import get_problem_to_send
 from .services.rooms import claim_room, is_room_owner
 
 sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
@@ -169,12 +171,8 @@ async def hint_reveal(sid: str, data: dict) -> None:
     await broadcast_room(room)
 
 
-@sio.on("exercise:publish")
-async def exercise_publish(sid: str, data: dict) -> dict:
-    payload = ExercisePublishPayload.model_validate(data)
-    error = await room_access_error(sid, payload.room)
-    if error:
-        return {"error": error}
+async def assign_exercise(payload: ExercisePublishPayload) -> str:
+    """Guarda el ejercicio, lo envía a los alumnos de la sala y empieza una ronda nueva."""
     exercise = await create_exercise(payload)
     leaderboard_revealed.discard(payload.room)
     for student in rooms.get(payload.room, {}).values():
@@ -184,7 +182,21 @@ async def exercise_publish(sid: str, data: dict) -> dict:
     public = to_public(exercise).model_dump()
     await sio.emit("exercise:assigned", public, room=f"student:{payload.room}")
     await broadcast_room(payload.room)
-    return {"exerciseId": exercise.id}
+    return exercise.id
+
+
+@sio.on("quiz:send-problem")
+async def quiz_send_problem(sid: str, data: dict) -> dict:
+    """Modo jugar: envía un problema de un test guardado, tal cual, sin volver a prepararlo."""
+    payload = QuizSendPayload.model_validate(data)
+    error = await room_access_error(sid, payload.room)
+    if error:
+        return {"error": error}
+    teacher = (await sio.get_session(sid))["teacher"]
+    exercise = await get_problem_to_send(teacher, payload.quizId, payload.problemId, payload.room)
+    if exercise is None:
+        return {"error": "No s'ha trobat el problema."}
+    return {"exerciseId": await assign_exercise(exercise)}
 
 
 @sio.on("exercise:attempt")

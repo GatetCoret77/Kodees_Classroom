@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { TeacherAssistant } from '../useTeacherAssistant'
 import ChatBubble from './ChatBubble'
 
@@ -10,13 +10,13 @@ const SUGGESTIONS = [
 
 interface AssistantChatProps {
   assistant: TeacherAssistant
-  room: string
-  hasCode: boolean
+  /** Acciones encima del cuadro de texto (p. ej. "Desa al test") */
+  footer?: ReactNode
 }
 
-/** Chat del profesor con la IA: genera ejercicios con errores, le dice dónde están y los envía. */
-export default function AssistantChat({ assistant, room, hasCode }: AssistantChatProps) {
-  const { entries, waiting, send, publishing, publish } = assistant
+/** Chat del profesor con la IA: genera ejercicios con errores y le dice dónde están. */
+export default function AssistantChat({ assistant, footer }: AssistantChatProps) {
+  const { entries, waiting, send } = assistant
   const [draft, setDraft] = useState('')
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -56,15 +56,7 @@ export default function AssistantChat({ assistant, room, hasCode }: AssistantCha
         {waiting && <li className="w-fit rounded-lg bg-ide-bg px-3 py-2 text-sm text-ide-muted">Pensant…</li>}
       </ol>
 
-      <div className="border-t border-ide-border px-3 pt-3">
-        <button
-          onClick={() => void publish()}
-          disabled={!room || !hasCode || publishing || waiting}
-          className="w-full rounded-md border border-ide-success px-3 py-1.5 text-sm font-medium text-ide-success hover:bg-ide-success/10 disabled:opacity-40"
-        >
-          {publishing ? 'Preparant pistes i enviant…' : room ? 'Envia a la classe' : "Obre l'IDE des d'una sala per enviar"}
-        </button>
-      </div>
+      {footer && <div className="border-t border-ide-border px-3 pt-3">{footer}</div>}
 
       <div className="flex gap-2 p-3">
         <textarea
