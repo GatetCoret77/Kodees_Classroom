@@ -13,8 +13,12 @@ const RED = '\x1b[38;2;247;84;100m'
 const GREY = '\x1b[38;2;140;143;150m'
 const RESET = '\x1b[0m'
 
+interface StudentIdeProps {
+  levelId: string
+}
+
 /** Vista del alumno: editor + terminal a la izquierda, panel de pistas a la derecha. */
-export default function StudentIde() {
+export default function StudentIde({ levelId }: StudentIdeProps) {
   const workspace = useWorkspace(SAMPLE_FILES)
   const shellRef = useRef<TerminalShell | null>(null)
 
@@ -70,7 +74,7 @@ export default function StudentIde() {
         </Panel>
         <ResizeHandle orientation="vertical" />
         <Panel defaultSize="28" minSize="18">
-          <HintsPanel />
+          <HintsPanel levelId={levelId} />
         </Panel>
       </Group>
     </div>

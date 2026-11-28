@@ -1,31 +1,57 @@
 import { useEffect, useRef, useState } from 'react'
-import { requestHint } from '../tutorClient'
+import { socket } from '../../../lib/socket'
+import type { Level } from '../../../types'
+import { fetchLevel } from '../fetchLevel'
+import Pet from './Pet'
 
-interface ChatMessage {
-  id: number
-  role: 'student' | 'tutor'
-  text: string
+const PET_GREETING = "Hola! Sóc aquí per ajudar-te. Si t'encalles, demana'm una pista."
+const PET_LOADING = 'Un moment, estic llegint el problema…'
+const PET_LOAD_ERROR = 'Ups, no he pogut carregar les pistes. Avisa el professor.'
+
+interface HintsPanelProps {
+  levelId: string
 }
 
-export default function HintsPanel() {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [draft, setDraft] = useState('')
-  const [waiting, setWaiting] = useState(false)
-  const listRef = useRef<HTMLDivElement>(null)
+/** Pistas pregeneradas del problema (las mismas para toda la clase), que se abren una a una. */
+export default function HintsPanel({ levelId }: HintsPanelProps) {
+  const [level, setLevel] = useState<Level | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [hintsUsed, setHintsUsed] = useState(0)
+  const listRef = useRef<HTMLOListElement>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setLevel(null)
+    setLoadError(null)
+    setHintsUsed(0)
+    fetchLevel(levelId)
+      .then((loaded) => !cancelled && setLevel(loaded))
+      .catch((error: Error) => !cancelled && setLoadError(error.message))
+    return () => {
+      cancelled = true
+    }
+  }, [levelId])
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages, waiting])
+  }, [hintsUsed])
 
-  const send = async () => {
-    const question = draft.trim()
-    if (!question || waiting) return
-    setDraft('')
-    setMessages((current) => [...current, { id: current.length, role: 'student', text: question }])
-    setWaiting(true)
-    const answer = await requestHint(question)
-    setMessages((current) => [...current, { id: current.length, role: 'tutor', text: answer }])
-    setWaiting(false)
+  const totalHints = level?.hints.length ?? 0
+  const revealedHints = level?.hints.slice(0, hintsUsed) ?? []
+
+  const petMessage = loadError
+    ? PET_LOAD_ERROR
+    : !level
+      ? PET_LOADING
+      : hintsUsed === 0
+        ? PET_GREETING
+        : level.hints[hintsUsed - 1]
+
+  const revealNextHint = () => {
+    if (hintsUsed >= totalHints) return
+    const nextCount = hintsUsed + 1
+    setHintsUsed(nextCount)
+    socket.emit('hint:reveal', { levelId, hintsUsed: nextCount })
   }
 
   return (
@@ -34,41 +60,25 @@ export default function HintsPanel() {
         Pistes
       </header>
 
-      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-3">
-        {messages.length === 0 && <p className="text-sm text-ide-muted">Demana una pista si t'encalles.</p>}
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`max-w-[90%] rounded-lg px-3 py-2 text-sm leading-relaxed ${
-              message.role === 'tutor' ? 'bg-ide-bg' : 'ml-auto bg-ide-accent text-white'
-            }`}
-          >
-            {message.text}
-          </div>
-        ))}
-        {waiting && <div className="w-fit rounded-lg bg-ide-bg px-3 py-2 text-sm text-ide-muted">…</div>}
-      </div>
+      <Pet message={petMessage} />
 
-      <div className="flex gap-2 border-t border-ide-border p-3">
-        <textarea
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              void send()
-            }
-          }}
-          rows={2}
-          placeholder="Escriu el teu dubte…"
-          className="flex-1 resize-none rounded-md border border-ide-border bg-ide-bg px-2 py-1.5 text-sm outline-none focus:border-ide-accent"
-        />
+      <ol ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-3">
+        {loadError && <p className="text-sm text-ide-error">{loadError}</p>}
+        {revealedHints.map((hint, index) => (
+          <li key={index} className="rounded-lg bg-ide-bg px-3 py-2 text-sm leading-relaxed">
+            <span className="mb-1 block text-xs font-semibold text-ide-muted">Pista {index + 1}</span>
+            {hint}
+          </li>
+        ))}
+      </ol>
+
+      <div className="border-t border-ide-border p-3">
         <button
-          onClick={() => void send()}
-          disabled={!draft.trim() || waiting}
-          className="rounded-md bg-ide-accent px-3 text-sm font-medium text-white disabled:opacity-40"
+          onClick={revealNextHint}
+          disabled={!level || hintsUsed >= totalHints}
+          className="w-full rounded-md bg-ide-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
         >
-          Demana pista
+          {level && hintsUsed >= totalHints ? 'No queden més pistes' : `Mostra una pista (${hintsUsed}/${totalHints})`}
         </button>
       </div>
     </aside>

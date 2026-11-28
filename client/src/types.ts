@@ -8,11 +8,20 @@ export interface StudentState {
   levelId: string | null
   status: StudentStatus
   attempts: number
+  hintsUsed: number
+}
+
+export interface Level {
+  id: string
+  title: string
+  hints: string[]
 }
 
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
   'student:join': (p: { room: string; name: string }) => void
+  // hintsUsed = total de pistas abiertas en el problema (no la posición de la última)
+  'hint:reveal': (p: { levelId: string; hintsUsed: number }) => void
 }
 
 export interface ServerToClient {

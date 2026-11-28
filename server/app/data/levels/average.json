@@ -1,0 +1,10 @@
+{
+  "id": "average",
+  "title": "La mitjana de les notes",
+  "hints": [
+    "Executa el programa i llegeix amb calma què surt per la terminal. Coincideix amb el que esperaves?",
+    "Fixa't en com es calcula la mitjana: quins valors intervenen en la divisió?",
+    "Prova de fer la mitjana a mà amb paper. Obtens el mateix número que el programa?",
+    "Revisa què val cada variable després del bucle. Pots afegir un print() per comprovar-ho."
+  ]
+}

@@ -1,6 +1,7 @@
 import socketio
 
-from .models import StudentState
+from .models import HintRevealPayload, StudentState
+from .services.hints import record_hints_used
 
 sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
 
@@ -27,6 +28,18 @@ async def student_join(sid: str, data: dict) -> None:
     await sio.enter_room(sid, f"student:{room}")
     rooms.setdefault(room, {})[sid] = StudentState(id=sid, name=name)
     await sio.save_session(sid, {"room": room})
+    await broadcast_room(room)
+
+
+@sio.on("hint:reveal")
+async def hint_reveal(sid: str, data: dict) -> None:
+    payload = HintRevealPayload.model_validate(data)
+    room = (await sio.get_session(sid) or {}).get("room")
+    student = rooms.get(room, {}).get(sid) if room else None
+    if student is None:
+        return
+    student.levelId = payload.levelId
+    student.hintsUsed = record_hints_used(room, student.name, payload.levelId, payload.hintsUsed)
     await broadcast_room(room)
 
 
