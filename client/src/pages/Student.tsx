@@ -4,12 +4,14 @@ import WaitingForTeacher from '../features/exercise/components/WaitingForTeacher
 import { useExerciseSession } from '../features/exercise/useExerciseSession'
 import Ide from '../features/ide/Ide'
 import { useWorkspace } from '../features/ide/useWorkspace'
+import RoomChatPanel from '../features/room-chat/components/RoomChatPanel'
 import TutorPanel from '../features/tutor/components/TutorPanel'
 
 export default function Student() {
   const [params] = useSearchParams()
   const room = params.get('room') ?? ''
   const name = params.get('name') ?? ''
+  const avatar = params.get('avatar')
   const workspace = useWorkspace([])
   const session = useExerciseSession(room, name, workspace.replaceFiles)
 
@@ -17,6 +19,15 @@ export default function Student() {
     <>
       <Ide
         workspace={workspace}
+        toolbarContent={avatar && (
+          <div className="mr-3 flex items-center gap-2 text-sm font-semibold text-ide-text">
+            <img src={avatar} alt="" className="size-8 object-contain" />
+            <span>{name}</span>
+          </div>
+        )}
+        renderLeftPanel={(controls) => (
+          <RoomChatPanel room={room} name={name} role="student" {...controls} />
+        )}
         onCheck={session.check}
         solved={session.solved}
         editorOverlay={session.solved && <WaitingForTeacher />}

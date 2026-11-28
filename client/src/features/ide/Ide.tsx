@@ -41,8 +41,12 @@ export interface SidePanelControls {
 
 interface IdeProps {
   workspace: Workspace
+  /** Contenido opcional en la barra de pestañas, como el perfil del alumno */
+  toolbarContent?: ReactNode
   /** Errores a marcar en el editor (los usa el IDE del profesor) */
   errorMarkers?: CodeError[]
+  /** Xat de la classe a l'esquerra de l'editor */
+  renderLeftPanel: (controls: SidePanelControls) => ReactNode
   /** Panel de la derecha: pistas para el alumno, chat con la IA para el profesor */
   renderSidePanel: (controls: SidePanelControls) => ReactNode
   /** Si se pasa, aparece el botón "Comprovar": ejecuta el programa y lo envía a corregir */
@@ -54,9 +58,11 @@ interface IdeProps {
 }
 
 /** IDE compartido: editor + terminal a la izquierda y un panel lateral minimizable a la derecha. */
-export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePanel, onCheck, solved = false, editorOverlay }: IdeProps) {
+export default function Ide({ workspace, toolbarContent, errorMarkers = NO_ERRORS, renderLeftPanel, renderSidePanel, onCheck, solved = false, editorOverlay }: IdeProps) {
   const shellRef = useRef<TerminalShell | null>(null)
+  const leftPanelRef = usePanelRef()
   const sidePanelRef = usePanelRef()
+  const [leftPanelMinimized, setLeftPanelMinimized] = useState(false)
   const [sidePanelMinimized, setSidePanelMinimized] = useState(false)
   const [checking, setChecking] = useState(false)
   const [verdict, setVerdict] = useState<CheckVerdict | null>(null)
@@ -67,6 +73,11 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
   const toggleSidePanel = () => {
     if (sidePanelRef.current?.isCollapsed()) sidePanelRef.current.expand()
     else sidePanelRef.current?.collapse()
+  }
+
+  const toggleLeftPanel = () => {
+    if (leftPanelRef.current?.isCollapsed()) leftPanelRef.current.expand()
+    else leftPanelRef.current?.collapse()
   }
 
   const out: TerminalOutput = useMemo(
@@ -130,7 +141,18 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
   return (
     <div className="h-screen bg-ide-bg font-sans text-ide-text">
       <Group orientation="horizontal" className="h-full">
-        <Panel defaultSize="72" minSize="40" className="relative">
+        <Panel
+          panelRef={leftPanelRef}
+          defaultSize="22"
+          minSize="18"
+          collapsible
+          collapsedSize="56px"
+          onResize={() => setLeftPanelMinimized(leftPanelRef.current?.isCollapsed() ?? false)}
+        >
+          {renderLeftPanel({ minimized: leftPanelMinimized, onToggleMinimized: toggleLeftPanel })}
+        </Panel>
+        <ResizeHandle orientation="vertical" />
+        <Panel defaultSize="50" minSize="35" className="relative">
           {editorOverlay}
           <Group orientation="vertical" className="h-full">
             <Panel defaultSize="65" minSize="20">
@@ -140,7 +162,12 @@ export default function Ide({ workspace, errorMarkers = NO_ERRORS, renderSidePan
                 onOpen={workspace.openFile}
                 onChange={workspace.updateFile}
                 errorMarkers={errorMarkers}
-                toolbar={onCheck && <CheckButton checking={checking} solved={solved} verdict={verdict} onCheck={() => void shellRef.current?.execute('comprovar')} />}
+                toolbar={(toolbarContent || onCheck) && (
+                  <>
+                    {toolbarContent}
+                    {onCheck && <CheckButton checking={checking} solved={solved} verdict={verdict} onCheck={() => void shellRef.current?.execute('comprovar')} />}
+                  </>
+                )}
               />
             </Panel>
             <ResizeHandle orientation="horizontal" />

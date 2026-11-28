@@ -1,3 +1,6 @@
+from datetime import datetime, timezone
+from uuid import uuid4
+
 import socketio
 
 from .auth import identify_teacher
@@ -5,6 +8,9 @@ from .models import (
     AttemptPayload,
     ExercisePublishPayload,
     HintRevealPayload,
+    RoomChatJoinPayload,
+    RoomChatMessage,
+    RoomChatSendPayload,
     StudentState,
 )
 from .services.exercises import (
@@ -19,9 +25,11 @@ from .services.leaderboard import get_leaderboard, register_student
 from .services.rooms import claim_room, is_room_owner
 
 sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
+MAX_ROOM_CHAT_MESSAGES = 100
 
 # Estado en memoria por sala: room -> {sid: StudentState}
 rooms: dict[str, dict[str, StudentState]] = {}
+room_chat_messages: dict[str, list[RoomChatMessage]] = {}
 # Salas cuya sesión ha terminado: los alumnos ven la clasificación final (como al final de un
 # Kahoot). Si el profesor envía otro ejercicio, empieza otra ronda y se vuelve a ocultar.
 leaderboard_revealed: set[str] = set()
@@ -71,6 +79,10 @@ async def teacher_join(sid: str, data: dict) -> None:
         await sio.emit("room:denied", {"room": room, "reason": reason}, to=sid)
         return
     await sio.enter_room(sid, f"teacher:{room}")
+    # Se añade a la sesión sin reemplazarla: la identidad del profesor ("teacher") se guardó al
+    # conectar y la necesitan exercise:publish y session:end
+    async with sio.session(sid) as session:
+        session.update({"room": room, "chatRoom": room, "role": "teacher", "name": "Professor"})
     rooms.setdefault(room, {})
     await broadcast_room(room)
 
@@ -87,10 +99,58 @@ async def student_join(sid: str, data: dict) -> None:
     )
     await register_student(room, name)
     async with sio.session(sid) as session:
-        session["room"] = room
+        session.update({"room": room, "chatRoom": room, "role": "student", "name": name})
     if room in leaderboard_revealed:
         await emit_leaderboard(room, to=sid)
     await broadcast_room(room)
+
+
+@sio.on("room-chat:join")
+async def room_chat_join(sid: str, data: dict) -> None:
+    payload = RoomChatJoinPayload.model_validate(data)
+    previous_session = await sio.get_session(sid) or {}
+    previous_room = previous_session.get("chatRoom")
+    if previous_room and previous_room != payload.room:
+        await sio.leave_room(sid, f"chat:{previous_room}")
+
+    async with sio.session(sid) as session:
+        session.update(
+            {
+                "room": payload.room,
+                "chatRoom": payload.room,
+                "role": payload.role,
+                "name": payload.name,
+            }
+        )
+    await sio.enter_room(sid, f"chat:{payload.room}")
+    history = [message.model_dump() for message in room_chat_messages.get(payload.room, [])]
+    await sio.emit("room-chat:history", {"messages": history}, to=sid)
+
+
+@sio.on("room-chat:send")
+async def room_chat_send(sid: str, data: dict) -> dict[str, bool]:
+    payload = RoomChatSendPayload.model_validate(data)
+    session = await sio.get_session(sid) or {}
+    room = session.get("room")
+    role = session.get("role")
+    sender = session.get("name")
+    content = payload.content.strip()
+    if not room or role not in {"student", "teacher"} or not sender or not content:
+        return {"sent": False}
+
+    message = RoomChatMessage(
+        id=uuid4().hex,
+        senderId=sid,
+        sender=sender,
+        role=role,
+        content=content,
+        sentAt=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    )
+    history = room_chat_messages.setdefault(room, [])
+    history.append(message)
+    del history[:-MAX_ROOM_CHAT_MESSAGES]
+    await sio.emit("room-chat:message", message.model_dump(), room=f"chat:{room}")
+    return {"sent": True}
 
 
 @sio.on("hint:reveal")

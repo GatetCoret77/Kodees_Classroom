@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import Ide from '../features/ide/Ide'
 import { useWorkspace } from '../features/ide/useWorkspace'
+import RoomChatPanel from '../features/room-chat/components/RoomChatPanel'
 import TeacherPanel from '../features/teacher-ide/components/TeacherPanel'
 import { useTeacherAssistant } from '../features/teacher-ide/useTeacherAssistant'
 import type { CodeFile } from '../types'
@@ -19,6 +20,9 @@ export default function TeacherIde() {
     <Ide
       workspace={workspace}
       errorMarkers={assistant.errorMarkers}
+      renderLeftPanel={(controls) => (
+        <RoomChatPanel room={room} name="Professor" role="teacher" {...controls} />
+      )}
       renderSidePanel={(controls) => <TeacherPanel room={room} assistant={assistant} hasCode={hasCode} {...controls} />}
     />
   )
