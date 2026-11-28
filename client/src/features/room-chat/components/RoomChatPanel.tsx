@@ -113,6 +113,12 @@ export default function RoomChatPanel({ room, name, role, minimized, onToggleMin
             rows={2}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              // Enter envía (pasando por handleSubmit); Shift+Enter hace un salto de línea
+              if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+              event.preventDefault()
+              event.currentTarget.form?.requestSubmit()
+            }}
             placeholder="Escriu un missatge..."
             className="min-h-12 min-w-0 flex-1 resize-none rounded-lg border border-ide-border bg-ide-bg px-3 py-2 text-sm text-ide-text outline-none placeholder:text-ide-muted focus:border-ide-accent"
           />
