@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     vultr_inference_base_url: str = "https://api.vultrinference.com/v1"
     vultr_embeddings_model: str = ""
     openai_embeddings_model: str = "text-embedding-3-small"
+    # Permiso de Auth0 (RBAC) que tiene que llevar el token para actuar como profesor. Vacío =
+    # cualquier cuenta de Auth0 es profesor (hay que activar RBAC y «Add Permissions in the Access
+    # Token» en la API de Auth0 y asignar el rol a cada profesor)
+    auth0_teacher_permission: str = Field(
+        "teacher",
+        validation_alias=AliasChoices("AUTH0_TEACHER_PERMISSION", "VITE_AUTH0_TEACHER_PERMISSION"),
+    )
     # Cliente compilado (npm run build). En producción lo sirve el propio servidor
     static_dir: str = str(ROOT / "client" / "dist")
 

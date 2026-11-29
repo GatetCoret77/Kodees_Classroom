@@ -25,15 +25,19 @@ export default function QuizHub({ account }: QuizHubProps) {
   const [creating, setCreating] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
 
+  // Se incrementa con «Reintentar» para volver a pedir la lista
+  const [loadAttempt, setLoadAttempt] = useState(0)
+
   useEffect(() => {
     let cancelled = false
+    setError(null)
     fetchQuizzes()
       .then((loaded) => !cancelled && setQuizzes(loaded))
       .catch((loadError: Error) => !cancelled && setError(loadError.message))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [loadAttempt])
 
   const create = async (title: string) => {
     setCreating(true)
@@ -114,7 +118,20 @@ export default function QuizHub({ account }: QuizHubProps) {
           </div>
         </div>
 
-        {error && <p role="alert" className="mb-6 rounded-2xl border border-ide-error/30 bg-ide-error/10 px-4 py-3 text-sm text-ide-error">{error}</p>}
+        {error && (
+          <div role="alert" className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 px-4 py-3 text-sm text-[#ff9b9b]">
+            <span>{error}</span>
+            {quizzes === null && (
+              <button
+                type="button"
+                onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+                className="shrink-0 rounded-md border border-[#ff9b9b]/40 px-3 py-1.5 font-semibold text-white transition hover:bg-white/5"
+              >
+                Reintentar
+              </button>
+            )}
+          </div>
+        )}
 
         {quizzes === null && !error && <p className="rounded-2xl border border-ide-border bg-ide-panel p-5 text-sm text-ide-muted">Cargando tus tests…</p>}
         {quizzes && (

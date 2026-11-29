@@ -9,6 +9,7 @@ services:
         VITE_AUTH0_DOMAIN: ${VITE_AUTH0_DOMAIN:-}
         VITE_AUTH0_CLIENT_ID: ${VITE_AUTH0_CLIENT_ID:-}
         VITE_AUTH0_AUDIENCE: ${VITE_AUTH0_AUDIENCE:-}
+        VITE_AUTH0_TEACHER_PERMISSION: ${VITE_AUTH0_TEACHER_PERMISSION:-teacher}
     env_file: .env
     restart: unless-stopped
     # Caddy espera a que la app responda, así no da 502 justo después de arrancar

@@ -9,7 +9,7 @@ import psycopg
 import socketio
 from openai import OpenAIError
 
-from .auth import identify_teacher
+from .auth import NOT_SIGNED_IN, check_teacher
 from .models import (
     AttemptPayload,
     AttemptResult,
@@ -52,7 +52,6 @@ room_chat_messages: dict[str, list[RoomChatMessage]] = {}
 # Kahoot). Si el profesor envía otro ejercicio, empieza otra ronda y se vuelve a ocultar.
 leaderboard_revealed: set[str] = set()
 
-NOT_SIGNED_IN = "Tienes que iniciar sesión como profesor."
 NOT_YOUR_ROOM = "Esta sala es de otro profesor."
 
 
@@ -107,9 +106,10 @@ async def emit_leaderboard(room: str, to: str) -> None:
 
 async def room_access_error(sid: str, room: str) -> str | None:
     """Por qué este socket no puede gestionar la sala, o None si es su profesor."""
-    teacher = (await sio.get_session(sid) or {}).get("teacher")
+    session = await sio.get_session(sid) or {}
+    teacher = session.get("teacher")
     if not teacher:
-        return NOT_SIGNED_IN
+        return session.get("teacher_error") or NOT_SIGNED_IN
     return None if await is_room_owner(room, teacher) else NOT_YOUR_ROOM
 
 
@@ -122,17 +122,22 @@ async def find_student(sid: str) -> tuple[str, StudentState] | None:
 @sio.event
 async def connect(sid: str, environ: dict, auth: dict | None = None) -> None:
     # Los profesores se conectan con el token de Auth0; los alumnos, sin cuenta ni token
-    teacher = await identify_teacher((auth or {}).get("token"))
-    if teacher:
-        await sio.save_session(sid, {"teacher": teacher})
+    token = (auth or {}).get("token")
+    check = await check_teacher(token)
+    if check.teacher:
+        await sio.save_session(sid, {"teacher": check.teacher})
+    elif token:
+        # Ha iniciado sesión pero no puede ser profesor: se guarda el motivo para enseñárselo
+        await sio.save_session(sid, {"teacher_error": check.error})
 
 
 @sio.on("teacher:join")
 async def teacher_join(sid: str, data: dict) -> None:
     room = data["room"]
-    teacher = (await sio.get_session(sid) or {}).get("teacher")
+    session = await sio.get_session(sid) or {}
+    teacher = session.get("teacher")
     if not teacher or not await claim_room(room, teacher):
-        reason = NOT_YOUR_ROOM if teacher else NOT_SIGNED_IN
+        reason = NOT_YOUR_ROOM if teacher else session.get("teacher_error") or NOT_SIGNED_IN
         await sio.emit("room:denied", {"room": room, "reason": reason}, to=sid)
         return
     await sio.enter_room(sid, f"teacher:{room}")
