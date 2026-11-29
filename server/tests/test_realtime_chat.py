@@ -60,6 +60,64 @@ class RoomChatHandlerTests(unittest.IsolatedAsyncioTestCase):
             to="student-sid",
         )
 
+    async def test_join_as_teacher_requires_teacher_identity(self) -> None:
+        with (
+            patch.object(realtime.sio, "get_session", new_callable=AsyncMock, return_value={}),
+            patch.object(realtime.sio, "session") as session,
+            patch.object(realtime.sio, "enter_room", new_callable=AsyncMock) as enter_room,
+            patch.object(realtime.sio, "emit", new_callable=AsyncMock) as emit,
+        ):
+            await realtime.room_chat_join(
+                "student-sid",
+                {"room": "ABC123", "name": "Bruno", "role": "teacher", "avatar": None},
+            )
+
+        session.assert_not_called()
+        enter_room.assert_not_awaited()
+        emit.assert_not_awaited()
+
+    async def test_join_as_teacher_requires_owning_the_room(self) -> None:
+        with (
+            patch.object(
+                realtime.sio,
+                "get_session",
+                new_callable=AsyncMock,
+                return_value={"teacher": "auth0|other-teacher"},
+            ),
+            patch.object(realtime, "claim_room", new_callable=AsyncMock, return_value=False),
+            patch.object(realtime.sio, "enter_room", new_callable=AsyncMock) as enter_room,
+        ):
+            await realtime.room_chat_join(
+                "other-sid",
+                {"room": "ABC123", "name": "Profesor", "role": "teacher", "avatar": None},
+            )
+
+        enter_room.assert_not_awaited()
+
+    async def test_room_owner_joins_chat_as_teacher(self) -> None:
+        saved_session: dict[str, object] = {"teacher": "auth0|teacher-1"}
+
+        @asynccontextmanager
+        async def session_context(_sid: str) -> AsyncIterator[dict[str, object]]:
+            yield saved_session
+
+        with (
+            patch.object(
+                realtime.sio, "get_session", new_callable=AsyncMock, return_value=saved_session
+            ),
+            patch.object(realtime.sio, "session", side_effect=session_context),
+            patch.object(realtime, "claim_room", new_callable=AsyncMock, return_value=True),
+            patch.object(realtime.sio, "enter_room", new_callable=AsyncMock) as enter_room,
+            patch.object(realtime.sio, "emit", new_callable=AsyncMock),
+        ):
+            await realtime.room_chat_join(
+                "teacher-sid",
+                {"room": "ABC123", "name": "Profesor", "role": "teacher", "avatar": None},
+            )
+
+        enter_room.assert_awaited_once_with("teacher-sid", "chat:ABC123")
+        self.assertEqual(saved_session["role"], "teacher")
+
     async def test_send_broadcasts_message_with_joined_identity(self) -> None:
         with (
             patch.object(

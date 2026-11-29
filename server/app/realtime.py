@@ -182,6 +182,12 @@ async def student_join(sid: str, data: dict) -> None:
 async def room_chat_join(sid: str, data: dict) -> None:
     payload = RoomChatJoinPayload.model_validate(data)
     previous_session = await sio.get_session(sid) or {}
+    # El rol lo manda el cliente: sin esta comprobación, cualquier alumno con el código de sala
+    # podría escribir como «Profesor». claim_room y no is_room_owner porque este evento puede
+    # llegar antes que teacher:join, que es quien reclama la sala
+    teacher = previous_session.get("teacher")
+    if payload.role == "teacher" and not (teacher and await claim_room(payload.room, teacher)):
+        return
     previous_room = previous_session.get("chatRoom")
     if previous_room and previous_room != payload.room:
         await sio.leave_room(sid, f"chat:{previous_room}")
