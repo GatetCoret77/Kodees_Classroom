@@ -37,9 +37,9 @@ export default function PlayControl({ quizId, room, renderChat }: PlayControlPro
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-ide-border bg-ide-panel/70 px-6 py-3">
           <div className="min-w-0">
-            <Link to="/teacher/hub" className="text-xs text-ide-muted hover:text-ide-text">
-              Mis tests
-            </Link>
+            <button type="button" onClick={() => window.close()} className="text-xs text-ide-muted hover:text-ide-text">
+              Volver
+            </button>
             <h1 className="truncate text-lg font-semibold">{session.quiz?.title ?? 'Test'}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-3 text-sm">

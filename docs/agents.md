@@ -5,6 +5,7 @@ Añadid una entrada por tarea relevante, con capturas si es posible.
 
 | Hora | Persona | Agente | Tarea | Resultado / notas |
 |------|---------|--------|-------|-------------------|
+| 2026-11-29 02:23 | — | Junie | Ajustes de cuenta, chat, accesos, pistas y puntuación | Cuenta docente en menú desplegable solo en el hub; chat con avatares y burbujas ampliadas; nuevo favicon y juego en ventana cerrable; pistas más concretas; clasificación con 10 puntos por problema resuelto y −1 por intento fallido |
 | 2026-11-29 01:58 | — | Junie | Personalización de fotos de perfil del alumno y profesor | Añadido selector de color y expresión con los nuevos recursos; avatares en capas en perfiles y chat, persistencia docente por cuenta Auth0 y validación del contrato compatible con perfiles antiguos |
 | 2026-11-29 01:52 | — | Junie | Quitar el círculo de los emojis del chat | Eliminado el marco circular y añadido un contorno blanco sutil siguiendo la silueta de las imágenes para que contrasten con el fondo |
 | 2026-11-29 01:49 | — | Junie | Rediseño de la pantalla de espera del alumno | Renovada la tarjeta de espera con el tema oscuro y violeta e integrada la ilustración `KodeeStudent.png`; conservados el estado de ejercicio completado y la opción de volver al código |

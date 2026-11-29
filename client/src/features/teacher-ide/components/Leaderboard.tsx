@@ -42,7 +42,7 @@ export default function Leaderboard({ room, students }: LeaderboardProps) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between px-3 pb-1 pt-3 text-xs text-ide-muted">
         <span>{students.length} conectados</span>
-        <span>Resueltos · pistas · intentos</span>
+        <span className="text-right">Puntos · resueltos · pistas · intentos</span>
       </div>
       <ol className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-2">
         {loadError && <li className="text-sm text-ide-error">{loadError}</li>}
@@ -54,6 +54,7 @@ export default function Leaderboard({ room, students }: LeaderboardProps) {
             <span className={`grid size-7 shrink-0 place-items-center rounded-lg font-mono text-xs font-bold ${index === 0 ? 'bg-ide-accent text-white' : 'bg-ide-panel text-ide-muted'}`}>{index + 1}</span>
             <Avatar {...getStudentAvatarLayers(row.avatar)} alt="" className="size-8" />
             <span className="min-w-0 flex-1 truncate font-medium text-ide-text">{row.student}</span>
+            <span className="w-10 text-right font-semibold text-ide-accent">{row.score}</span>
             <span className="w-10 text-right font-semibold text-ide-success">{row.solved}</span>
             <span className="w-10 text-right text-ide-muted">{row.hintsUsed}</span>
             <span className="w-8 text-right text-ide-muted">{row.attempts}</span>

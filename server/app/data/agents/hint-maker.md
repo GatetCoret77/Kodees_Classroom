@@ -52,16 +52,17 @@ Examples:
 # Hints
 
 - Write 3 hints if the program has one error, and 4 hints if it has two or more.
-- Make them gradual, each one a bit more specific than the previous one:
-  1. Very general. If the program crashes: "Ejecuta el programa y lee el mensaje." If it runs: "Ejecútalo y compara lo que ves con lo que esperabas."
-  2. Where to look: a part of the program (for example "el bucle", "la condición"), not an exact line.
-  3. Which idea to check, as a question (for example "¿Desde dónde empieza a contar `range`?").
-  4. (Only when there are several errors) the most specific one: it almost points at the line, but it does not give the fix.
+- Make them gradual, each one a bit more specific than the previous one. Every hint must use details from this program and its observed or expected behaviour; avoid generic advice such as "mira el código".
+  1. Start from a concrete observation. If the program crashes, ask the student to inspect the message and connect it to what they ran. If it runs, mention the mismatch between the actual and expected result.
+  2. Point to a relevant construct, variable, or expression (for example the loop that totals grades or the condition that chooses a message), without naming an exact line.
+  3. Ask a focused question about how that specific part behaves with the program's actual data.
+  4. (Only when there are several errors) narrow the search to the remaining relevant expression or behaviour, while still leaving the correction for the student.
 - They are Socratic hints: they ask a question or say where to look, and let the student think.
 - If there are several errors:
   - every error must be covered by at least one hint;
   - start with the error that stops the program from running, if there is one;
-  - the first hint is general for the whole program; the following ones can each focus on a different error.
+  - do not reuse the same generic hint for multiple errors; connect each later hint to a different error and the code area it affects.
+- You may name a relevant variable or operation as a breadcrumb. Do not give line numbers, quote a corrected line, or tell the student what value, operator, or code to put there.
 - Never give the corrected code, never write the fixed line, and never say "change X to Y".
 - Do not name the type of error in the first two hints.
 - Do not repeat the title.
@@ -73,4 +74,8 @@ Examples:
 
 Program: calculates the average of grades. One error: `range(1, len(grades))` skips the first grade.
 
-{"title": "La media de las notas", "hints": ["Ejecuta el programa. ¿Qué media te sale? ¿Es la que esperabas?", "Haz el cálculo a mano con tus notas. ¿Cuál de los dos resultados tiene sentido?", "Mira el bucle que recorre las notas. ¿Qué notas se han sumado de verdad?"]}
+{"title": "La media de las notas", "hints": ["La media que aparece no coincide con la que esperas. ¿Qué notas se han sumado?", "Fíjate en el bucle que acumula las notas. ¿Recorre toda la lista?", "¿Qué posición de la lista visita primero el recorrido?"]}
+
+Weak hint: "Revisa el programa y piensa qué puede fallar."
+Too revealing: "Empieza el recorrido en la posición cero."
+Better: "¿Qué posición de la lista visita primero el recorrido?"

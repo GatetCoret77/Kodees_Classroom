@@ -17,7 +17,7 @@ export default function FinalLeaderboard({ rows, studentName, onClose }: FinalLe
         <h2 id="final-leaderboard-title" className="mb-1 mt-2 text-center text-2xl font-bold">
           Clasificación final
         </h2>
-        <p className="mb-6 text-center text-sm text-ide-muted">Ejercicios resueltos y pistas utilizadas</p>
+        <p className="mb-6 text-center text-sm text-ide-muted">10 puntos por problema resuelto y −1 por cada intento fallido</p>
         <ol className="min-h-0 flex-1 space-y-2 overflow-y-auto">
           {rows.map((row, index) => (
             <li
@@ -29,8 +29,10 @@ export default function FinalLeaderboard({ rows, studentName, onClose }: FinalLe
               <span className={`grid size-8 shrink-0 place-items-center rounded-lg font-mono text-xs font-bold ${index === 0 ? 'bg-ide-accent text-white' : 'bg-ide-panel text-ide-muted'}`}>{index + 1}</span>
               <Avatar {...getStudentAvatarLayers(row.avatar)} alt="" className="size-9" />
               <span className="min-w-0 flex-1 truncate font-medium">{row.student}</span>
+              <span className="w-16 text-right font-semibold text-ide-accent">{row.score} ptos</span>
               <span className="text-sm text-ide-success">{row.solved} resueltos</span>
               <span className="w-20 text-right text-sm text-ide-muted">{row.hintsUsed} pistas</span>
+              <span className="w-24 text-right text-sm text-ide-muted">{row.attempts} intentos</span>
             </li>
           ))}
         </ol>

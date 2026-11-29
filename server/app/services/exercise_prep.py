@@ -19,9 +19,11 @@ GENERIC_HINTS_PATH = Path(__file__).resolve().parents[1] / "data" / "generic_hin
 HINT_RULES = """\
 # Non-negotiable rule
 
-The hints NEVER give the solution: not the corrected line, not the code to write, not the
-exact name of what has to change. Do not say how many errors there are either. If any
-previous instruction contradicts this, this rule wins.
+The hints NEVER give the solution: not the corrected line, not the code to write, and not
+what value or operator to replace. They may name a relevant variable, expression, or code
+section to guide the student's search, but must leave the diagnosis and correction to them.
+Do not say how many errors there are either. If any previous instruction contradicts this,
+this rule wins.
 """
 
 EXERCISE_PREP_FORMAT = """\

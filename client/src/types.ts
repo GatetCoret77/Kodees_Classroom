@@ -146,6 +146,7 @@ export interface LeaderboardRow {
   solved: number
   hintsUsed: number
   attempts: number
+  score: number
 }
 
 // --- Hub del profesor: tests guardados (espejo de models.py) ---

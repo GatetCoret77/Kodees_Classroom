@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { QuizEditor } from '../useQuizEditor'
+import { openPlayWindow } from '../openPlayWindow'
 
 interface QuizProblemListProps {
   editor: QuizEditor
@@ -110,12 +111,13 @@ export default function QuizProblemList({ editor, minimized, onToggleMinimized }
           Añadir problema
         </button>
         {quiz && quiz.problems.length > 0 && (
-          <Link
-            to={`/teacher/hub/${quiz.id}/play`}
+          <button
+            type="button"
+            onClick={() => openPlayWindow(quiz.id)}
             className="block w-full rounded-xl bg-ide-accent px-3 py-2.5 text-center text-sm font-semibold text-white hover:brightness-110"
           >
             Jugar este test
-          </Link>
+          </button>
         )}
       </footer>
     </aside>

@@ -199,6 +199,7 @@ class LeaderboardRow(BaseModel):
     solved: int
     hintsUsed: int
     attempts: int
+    score: int
 
 
 # --- Hub del profesor: tests guardados ---

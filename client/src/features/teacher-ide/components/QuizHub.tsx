@@ -79,7 +79,7 @@ export default function QuizHub({ account }: QuizHubProps) {
             <p className="font-mono text-xs font-semibold tracking-[0.18em] text-ide-accent">ESPACIO DEL PROFESOR</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight">Mis tests</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-ide-muted">
-              Prepara los problemas con calma (con el asistente de IA) y, en clase, juega el test: los envías de uno en uno, al instante.
+              Prepara los problemas con calma y, en clase, juega al instante.
             </p>
           </div>
           <div className="flex w-full max-w-md gap-2">

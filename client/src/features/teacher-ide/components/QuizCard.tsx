@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { QuizSummary } from '../../../types'
+import { openPlayWindow } from '../openPlayWindow'
 
 const UPDATED_FORMAT = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
@@ -38,12 +39,13 @@ export default function QuizCard({ quiz, onDelete }: QuizCardProps) {
           Editar
         </Link>
         {canPlay ? (
-          <Link
-            to={`/teacher/hub/${quiz.id}/play`}
+          <button
+            type="button"
+            onClick={() => openPlayWindow(quiz.id)}
             className="flex-1 rounded-xl bg-ide-accent px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:brightness-110"
           >
             Jugar
-          </Link>
+          </button>
         ) : (
           <span className="flex-1 truncate rounded-xl border border-dashed border-ide-border px-4 py-2.5 text-center text-sm text-ide-muted">
             Todavía sin problemas

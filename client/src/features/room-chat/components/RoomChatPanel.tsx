@@ -98,34 +98,41 @@ export default function RoomChatPanel({ room, name, avatar = null, role, minimiz
           messages.map((message) => {
             const isOwnMessage = message.senderId === clientId
             const isTeacher = message.role === 'teacher'
+            const messageAvatar = getStudentAvatarLayers(message.avatar)
+            const bubbleStyles = isOwnMessage
+              ? 'bg-[#7952df] text-white before:right-[-5px] before:bg-[#7952df]'
+              : 'bg-ide-bg text-ide-text before:left-[-5px] before:bg-ide-bg'
             return (
-              <li key={message.id} className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
-                <article className={`max-w-[90%] rounded-xl px-3 py-2 ${isOwnMessage ? 'bg-[#7952df] text-white' : 'bg-ide-bg text-ide-text'}`}>
-                  <div className="mb-1 flex items-center gap-1.5">
-                    <Avatar {...getStudentAvatarLayers(message.avatar)} alt="" className="size-5" />
-                    <span className="max-w-[130px] truncate text-[11px] font-semibold">
-                      {isOwnMessage ? 'Tu' : isTeacher ? 'Profesor' : message.sender}
+              <li key={message.id} className={`flex items-end gap-3 ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
+                {!isOwnMessage && <Avatar {...messageAvatar} alt="" className="size-11" />}
+                <div className={`flex min-w-0 max-w-[82%] flex-col ${isOwnMessage ? 'items-end' : 'items-start'}`}>
+                  <div className="mb-1 flex items-center gap-2 px-1 text-sm">
+                    <span className={`max-w-[160px] truncate font-semibold ${isOwnMessage ? 'text-white' : 'text-ide-text'}`}>
+                      {isOwnMessage ? name : isTeacher ? 'Profesor' : message.sender}
                     </span>
-                    <time className="text-[10px] opacity-70" dateTime={message.sentAt}>
+                    <time className={`text-xs ${isOwnMessage ? 'text-white/70' : 'text-ide-muted'}`} dateTime={message.sentAt}>
                       {TIME_FORMAT.format(new Date(message.sentAt))}
                     </time>
                   </div>
-                  <p className="whitespace-pre-wrap break-words text-sm">
-                    {parseChatContent(message.content).map((segment, index) =>
-                      segment.type === 'text' ? (
-                        <span key={index}>{segment.value}</span>
-                      ) : (
-                        <img
-                          key={index}
-                          src={segment.emoji.image}
-                          alt={segment.emoji.label}
-                          title={segment.emoji.label}
-                          className="mx-0.5 inline-block size-8 object-contain align-middle drop-shadow-[0_0_1px_#fff]"
-                        />
-                      ),
-                    )}
-                  </p>
-                </article>
+                  <article className={`relative rounded-2xl px-4 py-3 before:absolute before:bottom-4 before:size-3 before:rotate-45 before:content-[''] ${bubbleStyles}`}>
+                    <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
+                      {parseChatContent(message.content).map((segment, index) =>
+                        segment.type === 'text' ? (
+                          <span key={index}>{segment.value}</span>
+                        ) : (
+                          <img
+                            key={index}
+                            src={segment.emoji.image}
+                            alt={segment.emoji.label}
+                            title={segment.emoji.label}
+                            className="mx-0.5 inline-block size-10 object-contain align-middle drop-shadow-[0_0_1px_#fff]"
+                          />
+                        ),
+                      )}
+                    </p>
+                  </article>
+                </div>
+                {isOwnMessage && <Avatar {...messageAvatar} alt="" className="size-11" />}
               </li>
             )
           })
