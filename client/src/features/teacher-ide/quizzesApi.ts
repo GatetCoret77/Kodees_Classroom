@@ -2,12 +2,21 @@ import { authHeaders } from '../../lib/authToken'
 import type { Quiz, QuizProblemPayload, QuizSummary } from '../../types'
 
 const BASE = '/api/teacher/quizzes'
+// Las operaciones de los tests son rápidas: si el servidor no contesta en este tiempo, es un error
+const REQUEST_TIMEOUT_MS = 15_000
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers = { 'Content-Type': 'application/json', ...(await authHeaders()) }
   const response = await fetch(BASE + path, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  }).catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new Error('El servidor no responde. Comprueba que está en marcha y vuelve a intentarlo.')
+    }
+    throw error
   })
   if (!response.ok) {
     const error = (await response.json().catch(() => null)) as { detail?: unknown } | null
