@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import type { ChatEntry } from '../useTeacherAssistant'
 
 interface ChatBubbleProps {
@@ -13,7 +14,10 @@ export default function ChatBubble({ entry }: ChatBubbleProps) {
     <li className="mr-4 space-y-2 rounded-lg bg-ide-bg px-3 py-2 text-sm leading-relaxed">
       <p className={entry.failed ? 'text-ide-error' : undefined}>{entry.content}</p>
       {entry.changedFiles && entry.changedFiles.length > 0 && (
-        <p className="text-xs text-ide-success">✓ Código actualizado: {entry.changedFiles.join(', ')}</p>
+        <p className="flex items-center gap-1 text-xs text-ide-success">
+          <Check aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.5} />
+          Código actualizado: {entry.changedFiles.join(', ')}
+        </p>
       )}
       {entry.studentHints && entry.studentHints.length > 0 && (
         <div className="border-t border-ide-border pt-2 text-xs">

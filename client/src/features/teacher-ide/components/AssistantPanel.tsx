@@ -1,3 +1,4 @@
+import { MessageSquare } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { TeacherAssistant } from '../useTeacherAssistant'
 import AssistantChat from './AssistantChat'
@@ -19,9 +20,9 @@ export default function AssistantPanel({ assistant, footer, minimized, onToggleM
           onClick={onToggleMinimized}
           aria-label="Abrir el asistente"
           title="Abrir el asistente"
-          className="flex h-full w-full items-start justify-center pt-3 text-xl hover:bg-ide-hover"
+          className="flex h-full w-full items-start justify-center pt-3 text-ide-muted hover:bg-ide-hover hover:text-ide-text"
         >
-          💬
+          <MessageSquare aria-hidden="true" className="size-5" />
         </button>
       </aside>
     )
