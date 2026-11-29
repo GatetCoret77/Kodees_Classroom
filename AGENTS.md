@@ -134,6 +134,7 @@ KodeeClassroom/
 ## Identidad (Auth0)
 
 - **Solo el profesor inicia sesión** (Auth0). Los alumnos entran sin cuenta, con el código de sala y un nombre: son menores y el flujo tiene que ser como un Kahoot. No pidas datos personales a los alumnos.
+- **Ser profesor es un permiso de Auth0 (RBAC)**, no basta con tener cuenta: el token tiene que llevar el permiso `teacher` (`VITE_AUTH0_TEACHER_PERMISSION`, la leen el cliente y el servidor). En la API de Auth0 hay que activar *Enable RBAC* y *Add Permissions in the Access Token*, y asignar a cada profesor un rol con ese permiso. Sin él, el servidor responde 403 y el cliente enseña una pantalla propia con un botón para cerrar sesión.
 - **Todo lo que hace el profesor se comprueba en el servidor**, no solo en el cliente:
   - las rutas REST del profesor usan la dependencia `require_teacher` (`routers/teacher_auth.py`);
   - los eventos de Socket.IO del profesor comprueban que la sala es suya (`room_access_error` en `realtime.py`). La sala es del primer profesor que entra (tabla `rooms`).
