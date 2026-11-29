@@ -169,6 +169,20 @@ export interface QuizProblemPayload {
   testCases: TestCase[]
 }
 
+// --- Radar de errores (solo lo ve el profesor; espejo de models.py) ---
+
+export interface RadarGroup {
+  id: string
+  label: string
+  /** Alumnos que siguen atascados en este error */
+  students: string[]
+}
+
+export interface RadarState {
+  exerciseId: string | null
+  groups: RadarGroup[]
+}
+
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
   'student:join': (p: { room: string; name: string }) => void
@@ -178,6 +192,9 @@ export interface ClientToServer {
   'hint:reveal': (p: { levelId: string; hintsUsed: number }) => void
   /** Modo jugar: envía un problema de un test guardado, sin volver a prepararlo */
   'quiz:send-problem': (p: { room: string; quizId: string; problemId: string }, ack: (r: { exerciseId?: string; error?: string }) => void) => void
+  'radar:request': (p: { room: string }, ack: (r: RadarState | { error: string }) => void) => void
+  /** Envía a los alumnos de un grupo una pista escrita por la IA para su error */
+  'radar:hint-group': (p: { room: string; groupId: string }, ack: (r: { sent?: number; hint?: string; error?: string }) => void) => void
   'exercise:attempt': (p: AttemptPayload, ack: (r: AttemptResult) => void) => void
   /** El profesor termina la sesión: los alumnos ven la clasificación final */
   'session:end': (p: { room: string }) => void
@@ -185,6 +202,9 @@ export interface ClientToServer {
 
 export interface ServerToClient {
   'room:state': (p: { room: string; students: StudentState[] }) => void
+  'radar:update': (p: RadarState) => void
+  /** Pista que el profesor envía desde el radar a los alumnos con un mismo error */
+  'hint:teacher': (p: { text: string }) => void
   'room-chat:history': (p: { messages: RoomChatMessage[] }) => void
   'room-chat:message': (p: RoomChatMessage) => void
   /** El profesor no puede entrar en la sala (sin sesión o es de otro profesor) */
