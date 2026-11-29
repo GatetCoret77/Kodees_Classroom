@@ -29,11 +29,12 @@ export default function QuizCard({ quiz, onDelete }: QuizCardProps) {
           title="Borrar el test"
           className="grid size-9 shrink-0 place-items-center rounded-xl text-ide-muted transition hover:bg-ide-hover hover:text-ide-error focus-visible:outline-2 focus-visible:outline-ide-accent"
         >
-          {/* Máscara: el icono toma el color del texto, así se pone rojo al pasar el ratón */}
+          {/* Máscara: el icono toma el color del texto (rojo al pasar el ratón). La URL va entre comillas
+              porque Vite incrusta el SVG como data: con comillas simples, que la romperían */}
           <span
             aria-hidden="true"
             className="size-[18px] bg-current"
-            style={{ mask: `url(${trashIcon}) center / contain no-repeat` }}
+            style={{ mask: `url("${trashIcon}") center / contain no-repeat` }}
           />
         </button>
       </div>
