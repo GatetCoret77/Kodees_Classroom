@@ -15,11 +15,11 @@ const emojiLabels: Record<string, string> = {
   swimming: 'Nadando',
   idea: 'Con una idea',
   shy: 'Tímido',
-  sad: 'Trist',
+  sad: 'Triste',
   sleeping: 'Durmiendo',
   angry: 'Enfadado',
   coding: 'Programando',
-  party: 'De festa',
+  party: 'De fiesta',
 }
 
 export interface ChatEmoji {

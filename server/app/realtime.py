@@ -22,6 +22,7 @@ from .models import (
     RoomChatJoinPayload,
     RoomChatMessage,
     RoomChatSendPayload,
+    StudentJoinPayload,
     StudentState,
 )
 from .services.exercises import (
@@ -150,7 +151,8 @@ async def teacher_join(sid: str, data: dict) -> None:
 
 @sio.on("student:join")
 async def student_join(sid: str, data: dict) -> None:
-    room, name = data["room"], data["name"]
+    payload = StudentJoinPayload.model_validate(data)
+    room, name = payload.room, payload.name
     await sio.enter_room(sid, f"student:{room}")
     exercise = await get_current_exercise(room)
     exercise_id = exercise.id if exercise else None
@@ -158,11 +160,19 @@ async def student_join(sid: str, data: dict) -> None:
     solved = exercise_id is not None and await has_solved(room, name, exercise_id)
     status = "solved" if solved else "idle"
     rooms.setdefault(room, {})[sid] = StudentState(
-        id=sid, name=name, levelId=exercise_id, status=status
+        id=sid, name=name, avatar=payload.avatar, levelId=exercise_id, status=status
     )
-    await register_student(room, name)
+    await register_student(room, name, payload.avatar)
     async with sio.session(sid) as session:
-        session.update({"room": room, "chatRoom": room, "role": "student", "name": name})
+        session.update(
+            {
+                "room": room,
+                "chatRoom": room,
+                "role": "student",
+                "name": name,
+                "avatar": payload.avatar,
+            }
+        )
     if room in leaderboard_revealed:
         await emit_leaderboard(room, to=sid)
     await broadcast_room(room)
@@ -183,6 +193,7 @@ async def room_chat_join(sid: str, data: dict) -> None:
                 "chatRoom": payload.room,
                 "role": payload.role,
                 "name": payload.name,
+                "avatar": payload.avatar,
             }
         )
     await sio.enter_room(sid, f"chat:{payload.room}")
@@ -206,6 +217,7 @@ async def room_chat_send(sid: str, data: dict) -> dict[str, bool]:
         senderId=sid,
         sender=sender,
         role=role,
+        avatar=session.get("avatar"),
         content=content,
         sentAt=datetime.now(timezone.utc).isoformat(timespec="seconds"),
     )

@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import kodeeHead from '../../../../../assets/images/KodeeStudent.png'
 import type { QuizSummary } from '../../../types'
 import { createQuiz, deleteQuiz, fetchQuizzes } from '../quizzesApi'
 import NewQuizDialog from './NewQuizDialog'
@@ -63,26 +64,26 @@ export default function QuizHub({ account }: QuizHubProps) {
   const visibleQuizzes = quizzes?.filter((quiz) => normalize(quiz.title).includes(normalize(search.trim()))) ?? []
 
   return (
-    <main className="min-h-screen bg-[#100e14] text-[#f7f5fa]">
-      <header className="border-b border-white/10">
+    <main className="min-h-screen bg-[#17171c] text-ide-text">
+      <header className="border-b border-ide-border/70 bg-ide-panel/80">
         <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-6">
           <a href="/" aria-label="Kodee’s Classroom, inicio" className="flex items-center gap-3">
-            <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-lg bg-[#7952df] font-mono text-sm font-bold text-white">
-              K<span className="absolute right-1 top-1 size-1.5 rounded-full bg-[#ff6b3d]" />
+            <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-ide-bg">
+              <img src={kodeeHead} alt="" className="size-8 object-contain" />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-white">Kodee’s Classroom</span>
+            <span className="text-sm font-semibold tracking-tight text-ide-text">Kodee’s Classroom</span>
           </a>
           {account}
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-6 py-10">
+      <section className="mx-auto max-w-6xl px-6 py-12">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-xs tracking-wide text-[#9b7af0]">HUB DEL PROFESOR</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">Mis tests</h1>
-            <p className="mt-2 max-w-xl text-[#a5a0ad]">
-              Prepara los problemas con calma (con el asistente de IA) y, en clase, juega el test: los envías de uno en uno, al instante.
+            <p className="font-mono text-xs font-semibold tracking-[0.18em] text-ide-accent">ESPACIO DEL PROFESOR</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">Mis tests</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-ide-muted">
+              Prepara los problemas con calma y, en clase, juega al instante.
             </p>
           </div>
           <div className="flex w-full max-w-md gap-2">
@@ -93,7 +94,7 @@ export default function QuizHub({ account }: QuizHubProps) {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#625d69]"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ide-muted"
               >
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
@@ -104,13 +105,13 @@ export default function QuizHub({ account }: QuizHubProps) {
                 onChange={(event) => setSearch(event.target.value)}
                 aria-label="Buscar un test"
                 placeholder="Buscar un test…"
-                className="w-full rounded-lg border border-white/15 bg-[#18151f] py-2.5 pl-9 pr-4 text-sm text-white outline-none placeholder:text-[#625d69] focus:border-[#9b7af0]"
+                className="h-12 w-full rounded-xl border border-ide-border bg-ide-panel py-2.5 pl-9 pr-4 text-sm text-ide-text outline-none transition placeholder:text-ide-muted focus:border-ide-accent focus:ring-4 focus:ring-ide-accent/15"
               />
             </div>
             <button
               type="button"
               onClick={() => setDialogOpen(true)}
-              className="shrink-0 rounded-lg bg-[#7952df] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8967e7]"
+              className="shrink-0 rounded-xl bg-ide-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
             >
               + Crear
             </button>
@@ -132,22 +133,22 @@ export default function QuizHub({ account }: QuizHubProps) {
           </div>
         )}
 
-        {quizzes === null && !error && <p className="text-[#a5a0ad]">Cargando tus tests…</p>}
+        {quizzes === null && !error && <p className="rounded-2xl border border-ide-border bg-ide-panel p-5 text-sm text-ide-muted">Cargando tus tests…</p>}
         {quizzes && (
           <>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visibleQuizzes.map((quiz) => (
                 <QuizCard key={quiz.id} quiz={quiz} onDelete={() => void remove(quiz)} />
               ))}
             </ul>
             {quizzes.length === 0 && (
-              <div className="flex min-h-[40vh] flex-col items-center justify-center text-center">
-                <p className="text-lg font-medium text-[#a5a0ad]">Todavía no hay ningún test</p>
-                <p className="mt-1 text-sm text-[#625d69]">Crea uno con «+ Crear» para empezar.</p>
+              <div className="col-span-full flex min-h-[40vh] flex-col items-center justify-center rounded-3xl border border-dashed border-ide-border bg-ide-panel/60 px-6 text-center">
+                <p className="text-lg font-semibold text-ide-text">Todavía no hay ningún test</p>
+                <p className="mt-2 text-sm text-ide-muted">Crea uno con «+ Crear» para empezar.</p>
               </div>
             )}
             {search && quizzes.length > 0 && visibleQuizzes.length === 0 && (
-              <p className="text-[#a5a0ad]">Ningún test coincide con «{search}».</p>
+              <p className="rounded-2xl border border-ide-border bg-ide-panel p-5 text-sm text-ide-muted">Ningún test coincide con «{search}».</p>
             )}
           </>
         )}

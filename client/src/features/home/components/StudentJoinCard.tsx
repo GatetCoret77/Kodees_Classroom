@@ -1,34 +1,29 @@
 import { useState, type FormEvent } from 'react'
 import { checkRoomExists } from '../checkRoomExists'
-import ainaImage from '../../../../../assets/images/Aina.png'
-import albaImage from '../../../../../assets/images/Alba.png'
-import bielImage from '../../../../../assets/images/Biel.png'
-import jordiImage from '../../../../../assets/images/Jordi.png'
-import laiaImage from '../../../../../assets/images/Laia.png'
-import nuriaImage from '../../../../../assets/images/Nuria.png'
-import pauImage from '../../../../../assets/images/Pau.png'
 import kodeeImage from '../../../../../assets/images/KodeeClassroom.png'
-
-const STUDENT_PROFILES = [
-  { name: 'Aina', image: ainaImage },
-  { name: 'Alba', image: albaImage },
-  { name: 'Biel', image: bielImage },
-  { name: 'Jordi', image: jordiImage },
-  { name: 'Laia', image: laiaImage },
-  { name: 'Núria', image: nuriaImage },
-  { name: 'Pau', image: pauImage },
-] as const
+import Avatar from '../../../components/ui/Avatar'
+import AvatarCustomizationMenu from '../../../components/ui/AvatarCustomizationMenu'
+import type { StudentAvatar } from '../../../types'
+import {
+  AVATAR_COLORS,
+  AVATAR_EXPRESSIONS,
+  createStudentAvatar,
+  DEFAULT_STUDENT_AVATAR,
+  getStudentAvatarLayers,
+  getStudentAvatarSelection,
+} from '../../../lib/studentProfiles'
 
 interface StudentJoinCardProps {
-  onJoin: (room: string, name: string, profileImage: string) => void
+  onJoin: (room: string, name: string, avatar: StudentAvatar) => void
 }
 
 export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
   const [step, setStep] = useState<'code' | 'profile'>('code')
   const [room, setRoom] = useState('')
   const [name, setName] = useState('')
-  const [selectedProfile, setSelectedProfile] = useState<string>(STUDENT_PROFILES[0].image)
+  const [selectedProfile, setSelectedProfile] = useState<StudentAvatar>(DEFAULT_STUDENT_AVATAR)
   const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false)
+  const avatarSelection = getStudentAvatarSelection(selectedProfile)
   const [codeError, setCodeError] = useState<string | null>(null)
   const [checkingCode, setCheckingCode] = useState(false)
 
@@ -54,7 +49,7 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
 
   const handleProfileSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (room && name.trim() && selectedProfile) onJoin(room, name.trim(), selectedProfile)
+    if (room && name.trim()) onJoin(room, name.trim(), selectedProfile)
   }
 
   return (
@@ -118,52 +113,28 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
             <h1 id="join-room-title" className="sr-only">Tu perfil</h1>
             <form onSubmit={handleProfileSubmit}>
               <div className="relative mb-6 flex flex-col items-center">
-                <span className="grid size-16 place-items-center rounded-full border border-ide-border bg-ide-bg">
-                  <img src={selectedProfile} alt="" className="size-12 object-contain" />
-                </span>
+                <Avatar {...getStudentAvatarLayers(selectedProfile)} alt="" className="size-20" />
                 <button
                   type="button"
                   aria-expanded={isAvatarPickerOpen}
-                  aria-controls="student-profile-list"
+                  aria-controls="student-profile-customization"
                   onClick={() => setIsAvatarPickerOpen((open) => !open)}
                   className="mt-2 rounded-sm text-sm font-medium text-ide-accent transition hover:text-ide-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
                 >
-                  Cambiar avatar
+                  {isAvatarPickerOpen ? 'Ocultar personalización' : 'Personalizar foto'}
                 </button>
-                <fieldset
-                  id="student-profile-list"
-                  hidden={!isAvatarPickerOpen}
-                  className="absolute left-1/2 top-full z-20 mt-2 w-max -translate-x-1/2 rounded-2xl border border-ide-border bg-ide-panel p-3 shadow-xl"
-                >
-                  <legend className="sr-only">Elige un avatar</legend>
-                  <div role="radiogroup" aria-label="Avatares disponibles" className="grid grid-cols-4 gap-2">
-                    {STUDENT_PROFILES.map((profile) => (
-                      <label key={profile.name} className="group flex cursor-pointer justify-center">
-                        <input
-                          type="radio"
-                          name="studentProfile"
-                          value={profile.image}
-                          aria-label={`Avatar ${profile.name}`}
-                          checked={selectedProfile === profile.image}
-                          onChange={() => {
-                            setSelectedProfile(profile.image)
-                            setIsAvatarPickerOpen(false)
-                          }}
-                          className="peer sr-only"
-                        />
-                        <span
-                          className={`grid size-12 place-items-center rounded-full border transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ide-accent ${
-                            selectedProfile === profile.image
-                              ? 'border-ide-accent bg-ide-accent/20 ring-2 ring-ide-accent/40'
-                              : 'border-ide-border bg-ide-bg group-hover:border-ide-muted'
-                          }`}
-                        >
-                          <img src={profile.image} alt="" className="size-9 object-contain transition-transform group-hover:scale-105" />
-                        </span>
-                      </label>
-                    ))}
+                {isAvatarPickerOpen && (
+                  <div id="student-profile-customization" className="mt-4 w-full rounded-2xl border border-ide-border bg-ide-bg/70 p-4">
+                    <AvatarCustomizationMenu
+                      colors={AVATAR_COLORS}
+                      expressions={AVATAR_EXPRESSIONS}
+                      selectedColor={avatarSelection.color}
+                      selectedExpression={avatarSelection.expression}
+                      onColorChange={(color) => setSelectedProfile(createStudentAvatar(color, avatarSelection.expression))}
+                      onExpressionChange={(expression) => setSelectedProfile(createStudentAvatar(avatarSelection.color, expression))}
+                    />
                   </div>
-                </fieldset>
+                )}
               </div>
 
               <label htmlFor="student-name" className="mb-2 block text-sm font-medium text-ide-text">Tu nombre</label>
@@ -180,7 +151,7 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
 
               <button
                 type="submit"
-                disabled={!name.trim() || !selectedProfile}
+                disabled={!name.trim()}
                 className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-ide-accent px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-ide-hover disabled:text-ide-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
               >
                 Entrar a clase

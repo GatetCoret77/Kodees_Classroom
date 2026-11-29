@@ -1,10 +1,22 @@
 // Tipos compartidos entre client y server.
 
 export type StudentStatus = 'idle' | 'working' | 'stuck' | 'solved'
+export type AvatarColor = 'pink' | 'blue' | 'green' | 'yellow' | 'purple'
+export type AvatarExpression = 'playful' | 'bright' | 'calm' | 'curious' | 'happy'
+export type StudentAvatar =
+  | 'aina'
+  | 'alba'
+  | 'biel'
+  | 'jordi'
+  | 'laia'
+  | 'nuria'
+  | 'pau'
+  | `kodee_${AvatarColor}_${AvatarExpression}`
 
 export interface StudentState {
   id: string
   name: string
+  avatar: StudentAvatar | null
   levelId: string | null
   status: StudentStatus
   attempts: number
@@ -35,6 +47,7 @@ export interface RoomChatMessage {
   id: string
   senderId: string
   sender: string
+  avatar: StudentAvatar | null
   role: RoomChatRole
   content: string
   sentAt: string
@@ -129,9 +142,11 @@ export interface AttemptResult {
 
 export interface LeaderboardRow {
   student: string
+  avatar: StudentAvatar | null
   solved: number
   hintsUsed: number
   attempts: number
+  score: number
 }
 
 // --- Hub del profesor: tests guardados (espejo de models.py) ---
@@ -185,8 +200,8 @@ export interface RadarState {
 
 export interface ClientToServer {
   'teacher:join': (p: { room: string }) => void
-  'student:join': (p: { room: string; name: string }) => void
-  'room-chat:join': (p: { room: string; name: string; role: RoomChatRole }) => void
+  'student:join': (p: { room: string; name: string; avatar: StudentAvatar | null }) => void
+  'room-chat:join': (p: { room: string; name: string; avatar: StudentAvatar | null; role: RoomChatRole }) => void
   'room-chat:send': (p: { content: string }, ack: (r: { sent: boolean }) => void) => void
   // hintsUsed = total de pistas abiertas en el problema (no la posición de la última)
   'hint:reveal': (p: { levelId: string; hintsUsed: number }) => void

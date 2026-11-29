@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { socket } from '../../lib/socket'
-import type { AttemptResult, CodeFile, Exercise, LeaderboardRow } from '../../types'
+import type { AttemptResult, CodeFile, Exercise, LeaderboardRow, StudentAvatar } from '../../types'
 import { type CheckOutcome, buildCheckFeedback } from './checkFeedback'
 import { fetchRoomExercise } from './fetchRoomExercise'
 import { runExerciseTests } from './runExerciseTests'
@@ -25,6 +25,7 @@ export interface ExerciseSession {
 export function useExerciseSession(
   room: string,
   name: string,
+  avatar: StudentAvatar | null,
   onFilesAssigned: (files: CodeFile[]) => void,
 ): ExerciseSession {
   const [exercise, setExercise] = useState<Exercise | null>(null)
@@ -48,7 +49,7 @@ export function useExerciseSession(
 
     socket.on('exercise:assigned', onAssigned)
     socket.on('leaderboard:show', showLeaderboard)
-    socket.emit('student:join', { room, name })
+    socket.emit('student:join', { room, name, avatar })
     fetchRoomExercise(room, name)
       .then((current) => {
         // Sin ejercicio todavía: se queda esperando a exercise:assigned
@@ -61,7 +62,7 @@ export function useExerciseSession(
       socket.off('exercise:assigned', onAssigned)
       socket.off('leaderboard:show', showLeaderboard)
     }
-  }, [room, name, onFilesAssigned])
+  }, [room, name, avatar, onFilesAssigned])
 
   const submitAttempt = async (files: CodeFile[], output: string, failed: boolean): Promise<AttemptResult | null> => {
     if (!exercise || solved) return null

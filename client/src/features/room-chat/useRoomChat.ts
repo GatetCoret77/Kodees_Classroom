@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { socket } from '../../lib/socket'
-import type { RoomChatMessage, RoomChatRole } from '../../types'
+import type { RoomChatMessage, RoomChatRole, StudentAvatar } from '../../types'
 
 const MAX_MESSAGES = 100
 
@@ -11,7 +11,12 @@ interface RoomChatState {
   send: (content: string) => Promise<boolean>
 }
 
-export function useRoomChat(room: string, name: string, role: RoomChatRole): RoomChatState {
+export function useRoomChat(
+  room: string,
+  name: string,
+  role: RoomChatRole,
+  avatar: StudentAvatar | null,
+): RoomChatState {
   const [messages, setMessages] = useState<RoomChatMessage[]>([])
   const [clientId, setClientId] = useState<string | undefined>(socket.id)
   const [error, setError] = useState<string | null>(null)
@@ -19,7 +24,7 @@ export function useRoomChat(room: string, name: string, role: RoomChatRole): Roo
   useEffect(() => {
     const joinRoom = () => {
       setClientId(socket.id)
-      if (room.trim() && name.trim()) socket.emit('room-chat:join', { room, name, role })
+      if (room.trim() && name.trim()) socket.emit('room-chat:join', { room, name, role, avatar })
     }
     const receiveHistory = ({ messages: history }: { messages: RoomChatMessage[] }) => {
       setMessages(history.slice(-MAX_MESSAGES))
@@ -38,7 +43,7 @@ export function useRoomChat(room: string, name: string, role: RoomChatRole): Roo
       socket.off('room-chat:history', receiveHistory)
       socket.off('room-chat:message', receiveMessage)
     }
-  }, [room, name, role])
+  }, [room, name, role, avatar])
 
   const send = async (content: string): Promise<boolean> => {
     const trimmed = content.trim()

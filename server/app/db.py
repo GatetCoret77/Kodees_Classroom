@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS room_students (
     student TEXT NOT NULL,
     PRIMARY KEY (room, student)
 );
+ALTER TABLE room_students ADD COLUMN IF NOT EXISTS avatar TEXT;
 """
 
 # La base de datos está en la nube y cada viaje cuesta latencia, así que:

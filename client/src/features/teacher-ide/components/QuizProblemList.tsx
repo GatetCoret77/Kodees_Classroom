@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { QuizEditor } from '../useQuizEditor'
+import { openPlayWindow } from '../openPlayWindow'
 
 interface QuizProblemListProps {
   editor: QuizEditor
@@ -24,7 +25,7 @@ export default function QuizProblemList({ editor, minimized, onToggleMinimized }
           title="Abrir la lista de problemas"
           className="flex h-full w-full flex-col items-center gap-2 pt-3 text-ide-muted hover:bg-ide-hover hover:text-ide-text"
         >
-          <span className="text-lg" aria-hidden="true">☰</span>
+          <span className="grid size-7 place-items-center rounded-lg border border-ide-border text-xs font-semibold" aria-hidden="true">01</span>
           <span className="text-[10px] font-semibold uppercase tracking-wide [writing-mode:vertical-rl]">Problemas</span>
         </button>
       </aside>
@@ -107,15 +108,16 @@ export default function QuizProblemList({ editor, minimized, onToggleMinimized }
           disabled={selectedId === null}
           className="w-full rounded-md border border-ide-border px-3 py-1.5 text-sm text-ide-text hover:border-ide-accent hover:bg-ide-hover disabled:opacity-40"
         >
-          + Problema nuevo
+          Añadir problema
         </button>
         {quiz && quiz.problems.length > 0 && (
-          <Link
-            to={`/teacher/hub/${quiz.id}/play`}
-            className="block w-full rounded-md bg-[#7952df] px-3 py-2 text-center text-sm font-semibold text-white hover:bg-[#8967e7]"
+          <button
+            type="button"
+            onClick={() => openPlayWindow(quiz.id)}
+            className="block w-full rounded-xl bg-ide-accent px-3 py-2.5 text-center text-sm font-semibold text-white hover:brightness-110"
           >
-            ▶ Jugar este test
-          </Link>
+            Jugar este test
+          </button>
         )}
       </footer>
     </aside>
