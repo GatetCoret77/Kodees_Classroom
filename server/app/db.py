@@ -5,6 +5,9 @@ from .config import settings
 
 # Esquema de PostgreSQL (Tiger Data). files, hints y test_cases van en JSON como texto.
 SCHEMA = """
+-- pgvector: el radar agrupa los errores de los alumnos por su significado
+CREATE EXTENSION IF NOT EXISTS vector;
+
 -- Cada intento de un alumno queda registrado: es la "memoria" del agente de diagnóstico.
 CREATE TABLE IF NOT EXISTS attempts (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -70,6 +73,34 @@ CREATE TABLE IF NOT EXISTS quiz_problems (
     test_cases TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS quiz_problems_quiz ON quiz_problems (quiz_id, position);
+
+-- Radar de errores: cada grupo es un error conceptual que comparten varios alumnos.
+CREATE TABLE IF NOT EXISTS misconception_groups (
+    id TEXT PRIMARY KEY,
+    room TEXT NOT NULL,
+    exercise_id TEXT NOT NULL,
+    label TEXT NOT NULL,
+    -- Qué sale mal, sin decir cómo arreglarlo: es lo único que ve la IA que escribe la pista
+    symptom TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE misconception_groups ADD COLUMN IF NOT EXISTS symptom TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS misconception_groups_exercise
+    ON misconception_groups (room, exercise_id);
+
+-- Un intento fallido analizado: la descripción del error y su vector (si hay IA).
+CREATE TABLE IF NOT EXISTS misconceptions (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    room TEXT NOT NULL,
+    exercise_id TEXT NOT NULL,
+    student TEXT NOT NULL,
+    group_id TEXT NOT NULL REFERENCES misconception_groups (id) ON DELETE CASCADE,
+    description TEXT NOT NULL,
+    embedding vector,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS misconceptions_exercise
+    ON misconceptions (room, exercise_id, student, created_at DESC);
 
 -- Alumnos que han entrado alguna vez en la sala (para la clasificación).
 CREATE TABLE IF NOT EXISTS room_students (

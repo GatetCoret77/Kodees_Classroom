@@ -2,8 +2,10 @@ import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useRoomStudents } from '../../../hooks/useRoomStudents'
 import { usePlaySession } from '../usePlaySession'
+import { useRadar } from '../useRadar'
 import Leaderboard from './Leaderboard'
 import PlayProblemList from './PlayProblemList'
+import RadarPanel from './RadarPanel'
 
 interface PanelControls {
   minimized: boolean
@@ -21,6 +23,9 @@ interface PlayControlProps {
 export default function PlayControl({ quizId, room, renderChat }: PlayControlProps) {
   const session = usePlaySession(quizId, room)
   const { students, joined, deniedReason } = useRoomStudents(room)
+  const radar = useRadar(room, joined)
+  const [sideTab, setSideTab] = useState<'radar' | 'leaderboard'>('radar')
+  const stuckCount = radar.groups.reduce((total, group) => total + group.students.length, 0)
   const [chatMinimized, setChatMinimized] = useState(false)
 
   return (
@@ -70,15 +75,33 @@ export default function PlayControl({ quizId, room, renderChat }: PlayControlPro
             <PlayProblemList session={session} />
           </div>
 
-          <aside aria-label="Clasificación en directo" className="flex min-h-0 flex-col overflow-hidden rounded-3xl border border-ide-border bg-ide-panel shadow-[0_12px_30px_rgba(0,0,0,0.16)]">
-            <h2 className="border-b border-ide-border px-5 py-4 text-xs font-semibold uppercase tracking-[0.14em] text-ide-muted">
-              Clasificación en directo
-            </h2>
-            {/* Solo cuando la sala ya es del profesor: antes, el servidor no deja ver la clasificación */}
-            {joined ? (
-              <Leaderboard room={room} students={students} />
-            ) : (
+          <aside aria-label="La clase en directo" className="flex min-h-0 flex-col overflow-hidden rounded-3xl border border-ide-border bg-ide-panel shadow-[0_12px_30px_rgba(0,0,0,0.16)]">
+            <div role="tablist" className="flex shrink-0 border-b border-ide-border">
+              {([['radar', 'Radar de errores'], ['leaderboard', 'Clasificación']] as const).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={sideTab === id}
+                  onClick={() => setSideTab(id)}
+                  className={`flex items-center gap-2 border-b-2 px-3 py-2.5 text-xs font-semibold uppercase tracking-wide ${
+                    sideTab === id ? 'border-ide-accent text-ide-text' : 'border-transparent text-ide-muted hover:text-ide-text'
+                  }`}
+                >
+                  {label}
+                  {id === 'radar' && stuckCount > 0 && (
+                    <span className="rounded-full bg-ide-error/20 px-1.5 text-[10px] text-ide-error">{stuckCount}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+            {/* Solo cuando la sala ya es del profesor: antes, el servidor no deja ver estos datos */}
+            {!joined ? (
               <p className="p-3 text-sm text-ide-muted">{deniedReason ?? 'Abriendo la sala…'}</p>
+            ) : sideTab === 'radar' ? (
+              <RadarPanel radar={radar} />
+            ) : (
+              <Leaderboard room={room} students={students} />
             )}
           </aside>
         </div>

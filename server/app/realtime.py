@@ -1,14 +1,24 @@
+import asyncio
+import logging
+from collections.abc import Coroutine
 from datetime import datetime, timezone
+from typing import Any
 from uuid import uuid4
 
+import psycopg
 import socketio
+from openai import OpenAIError
 
 from .auth import identify_teacher
 from .models import (
     AttemptPayload,
+    AttemptResult,
     ExercisePublishPayload,
     HintRevealPayload,
     QuizSendPayload,
+    RadarHintPayload,
+    RadarRoomPayload,
+    RadarState,
     RoomChatJoinPayload,
     RoomChatMessage,
     RoomChatSendPayload,
@@ -18,16 +28,21 @@ from .models import (
 from .services.exercises import (
     check_attempt,
     create_exercise,
+    find_exercise,
     get_current_exercise,
     has_solved,
     to_public,
 )
 from .services.hints import record_hints_used
 from .services.leaderboard import get_leaderboard, register_student
+from .services.misconceptions import analyze_failed_attempt, get_radar, write_group_hint
 from .services.quizzes import get_problem_to_send
 from .services.rooms import claim_room, is_room_owner
 
+logger = logging.getLogger(__name__)
 sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
+# Tareas en segundo plano (análisis del radar): se guardan para que no las borre el recolector
+background_tasks: set[asyncio.Task[None]] = set()
 MAX_ROOM_CHAT_MESSAGES = 100
 
 # Estado en memoria por sala: room -> {sid: StudentState}
@@ -39,6 +54,45 @@ leaderboard_revealed: set[str] = set()
 
 NOT_SIGNED_IN = "Tienes que iniciar sesión como profesor."
 NOT_YOUR_ROOM = "Esta sala es de otro profesor."
+
+
+def run_in_background(coroutine: Coroutine[Any, Any, None]) -> None:
+    task = asyncio.create_task(coroutine)
+    background_tasks.add(task)
+    task.add_done_callback(background_tasks.discard)
+
+
+async def current_radar(room: str) -> RadarState:
+    exercise = await get_current_exercise(room)
+    groups = await get_radar(room, exercise.id) if exercise else []
+    return RadarState(exerciseId=exercise.id if exercise else None, groups=groups)
+
+
+async def broadcast_radar(room: str) -> None:
+    radar = await current_radar(room)
+    await sio.emit("radar:update", radar.model_dump(), room=f"teacher:{room}")
+
+
+async def analyze_and_broadcast(
+    room: str, student: str, payload: AttemptPayload, result: AttemptResult
+) -> None:
+    """Analiza un intento fallido para el radar sin hacer esperar al alumno."""
+    try:
+        exercise = await find_exercise(payload.exerciseId)
+        if exercise is not None:
+            await analyze_failed_attempt(
+                room,
+                student,
+                exercise,
+                payload.files,
+                result.testResults,
+                payload.testOutputs,
+                payload.failed,
+            )
+        await broadcast_radar(room)
+    except (OpenAIError, psycopg.Error) as error:
+        # El radar es una ayuda: si falla, el alumno ya tiene su corrección y la clase sigue
+        logger.warning("Radar: no se ha podido analizar el intento de %s: %s", student, error)
 
 
 async def broadcast_room(room: str) -> None:
@@ -194,6 +248,7 @@ async def assign_exercise(payload: ExercisePublishPayload) -> str:
     public = to_public(exercise).model_dump()
     await sio.emit("exercise:assigned", public, room=f"student:{payload.room}")
     await broadcast_room(payload.room)
+    await broadcast_radar(payload.room)
     return exercise.id
 
 
@@ -232,7 +287,43 @@ async def exercise_attempt(sid: str, data: dict) -> dict:
         if student.status != "solved":
             student.status = "solved" if result.success else "working"
         await broadcast_room(room)
+        if result.success:
+            # Deja de estar atascado: sale de su grupo del radar
+            run_in_background(broadcast_radar(room))
+        else:
+            run_in_background(analyze_and_broadcast(room, student.name, payload, result))
     return result.model_dump()
+
+
+@sio.on("radar:request")
+async def radar_request(sid: str, data: dict) -> dict:
+    """El profesor abre el modo jugar: estado actual del radar de su sala."""
+    payload = RadarRoomPayload.model_validate(data)
+    error = await room_access_error(sid, payload.room)
+    if error:
+        return {"error": error}
+    return (await current_radar(payload.room)).model_dump()
+
+
+@sio.on("radar:hint-group")
+async def radar_hint_group(sid: str, data: dict) -> dict:
+    """Envía una pista (escrita por la IA para ese error) a los alumnos de un grupo del radar."""
+    payload = RadarHintPayload.model_validate(data)
+    error = await room_access_error(sid, payload.room)
+    if error:
+        return {"error": error}
+    written = await write_group_hint(payload.room, payload.groupId)
+    if written is None:
+        return {"error": "Este grupo ya no existe."}
+    students, hint = written
+    targets = [
+        student_sid
+        for student_sid, student in rooms.get(payload.room, {}).items()
+        if student.name in students
+    ]
+    for student_sid in targets:
+        await sio.emit("hint:teacher", {"text": hint}, to=student_sid)
+    return {"sent": len(targets), "hint": hint}
 
 
 @sio.on("session:end")

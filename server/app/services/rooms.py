@@ -20,3 +20,10 @@ async def is_room_owner(code: str, teacher: str) -> bool:
             "SELECT 1 FROM rooms WHERE code = %s AND owner = %s", (code, teacher)
         )
         return await cursor.fetchone() is not None
+
+
+async def room_exists(code: str) -> bool:
+    """La sala existe desde que un profesor la abre (claim_room)."""
+    async with pool.connection() as conn:
+        cursor = await conn.execute("SELECT 1 FROM rooms WHERE code = %s", (code,))
+        return await cursor.fetchone() is not None

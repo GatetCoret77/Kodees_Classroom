@@ -3,10 +3,18 @@ from fastapi import APIRouter, Depends, HTTPException
 from ..models import LeaderboardRow, StudentExercise
 from ..services.exercises import get_current_exercise, has_solved, to_public
 from ..services.leaderboard import get_leaderboard
-from ..services.rooms import is_room_owner
+from ..services.rooms import is_room_owner, room_exists
 from .teacher_auth import require_teacher
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
+
+
+@router.get("/{room}")
+async def get_room(room: str) -> dict[str, str]:
+    """El alumno comprueba el código antes de entrar: así ve el error si se ha equivocado."""
+    if not await room_exists(room):
+        raise HTTPException(status_code=404, detail="No existe ninguna clase con este código.")
+    return {"code": room}
 
 
 @router.get("/{room}/exercise")

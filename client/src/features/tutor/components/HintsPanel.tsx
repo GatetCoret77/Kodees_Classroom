@@ -5,6 +5,7 @@ import PetChat, { type PetMessage } from './PetChat'
 const PET_GREETING = '¡Hola! Estoy aquí para ayudarte. Si te atascas, pídeme una pista.'
 // També mentre el professor encara no ha enviat cap exercici
 const PET_LOADING = 'Cuando el profesor envíe el ejercicio, te ayudaré con pistas.'
+const TEACHER_HINT_LABEL = 'Pista del profesor'
 const PET_SOLVED = '¡Lo has conseguido! 🎉 Ahora estate atento/a: el profesor enviará el siguiente ejercicio.'
 
 interface HintsPanelProps {
@@ -16,12 +17,25 @@ interface HintsPanelProps {
 /** Pistas pregeneradas del ejercicio (las mismas para toda la clase), que se abren una a una. */
 export default function HintsPanel({ exerciseId, hints, solved }: HintsPanelProps) {
   const [hintsUsed, setHintsUsed] = useState(0)
+  // Pistas que el profesor envía desde el radar a quienes comparten un error
+  const [teacherHints, setTeacherHints] = useState<string[]>([])
 
   // Ejercicio nuevo: se empieza otra vez desde la primera pista
-  useEffect(() => setHintsUsed(0), [exerciseId])
+  useEffect(() => {
+    setHintsUsed(0)
+    setTeacherHints([])
+  }, [exerciseId])
+
+  useEffect(() => {
+    const onTeacherHint = ({ text }: { text: string }) => setTeacherHints((current) => [...current, text])
+    socket.on('hint:teacher', onTeacherHint)
+    return () => {
+      socket.off('hint:teacher', onTeacherHint)
+    }
+  }, [])
 
   const totalHints = hints.length
-  const petMessages = buildPetMessages(exerciseId, hints, hintsUsed, solved)
+  const petMessages = buildPetMessages(exerciseId, hints, hintsUsed, solved, teacherHints)
 
   const revealNextHint = () => {
     if (hintsUsed >= totalHints) return
@@ -47,9 +61,16 @@ export default function HintsPanel({ exerciseId, hints, solved }: HintsPanelProp
   )
 }
 
-function buildPetMessages(exerciseId: string | null, hints: string[], hintsUsed: number, solved: boolean): PetMessage[] {
+function buildPetMessages(
+  exerciseId: string | null,
+  hints: string[],
+  hintsUsed: number,
+  solved: boolean,
+  teacherHints: string[],
+): PetMessage[] {
   if (!exerciseId) return [{ text: PET_LOADING }]
   const revealed = hints.slice(0, hintsUsed).map((text, index) => ({ label: `Pista ${index + 1}`, text }))
-  const messages = [{ text: PET_GREETING }, ...revealed]
+  const fromTeacher = teacherHints.map((text) => ({ label: TEACHER_HINT_LABEL, text }))
+  const messages = [{ text: PET_GREETING }, ...revealed, ...fromTeacher]
   return solved ? [...messages, { text: PET_SOLVED }] : messages
 }

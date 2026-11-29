@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { checkRoomExists } from '../checkRoomExists'
 import kodeeImage from '../../../../../assets/images/KodeeClassroom.png'
 import Avatar from '../../../components/ui/Avatar'
 import AvatarCustomizationMenu from '../../../components/ui/AvatarCustomizationMenu'
@@ -23,12 +24,26 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
   const [selectedProfile, setSelectedProfile] = useState<StudentAvatar>(DEFAULT_STUDENT_AVATAR)
   const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false)
   const avatarSelection = getStudentAvatarSelection(selectedProfile)
+  const [codeError, setCodeError] = useState<string | null>(null)
+  const [checkingCode, setCheckingCode] = useState(false)
 
-  const handleCodeSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleCodeSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (room.trim()) {
-      setRoom(room.trim().toUpperCase())
-      setStep('profile')
+    const code = room.trim().toUpperCase()
+    if (!code || checkingCode) return
+    setCheckingCode(true)
+    setCodeError(null)
+    try {
+      if (await checkRoomExists(code)) {
+        setRoom(code)
+        setStep('profile')
+      } else {
+        setCodeError(`No existe ninguna clase con el código ${code}. Revisa el código que te ha dado el profesor.`)
+      }
+    } catch (error) {
+      setCodeError((error as Error).message)
+    } finally {
+      setCheckingCode(false)
     }
   }
 
@@ -49,15 +64,8 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
       <section aria-labelledby="join-room-title" className="w-full max-w-[520px] rounded-3xl border border-ide-border/80 bg-ide-panel p-6 shadow-[0_12px_30px_rgba(0,0,0,0.22)] sm:p-10">
         {step === 'code' ? (
           <>
-            <div role="group" className="mb-9 flex items-center justify-between" aria-label="Paso 1 de 2">
-              <span className="font-mono text-xs font-medium tracking-wide text-ide-muted">01 <span className="text-ide-muted/60">/ 02</span></span>
-              <div className="flex gap-1.5" aria-hidden="true">
-                <span className="h-1 w-7 rounded-full bg-ide-accent" />
-                <span className="h-1 w-7 rounded-full bg-ide-border" />
-              </div>
-            </div>
             <h1 id="join-room-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Código de clase</h1>
-            <form onSubmit={handleCodeSubmit} className="mt-8">
+            <form onSubmit={(event) => void handleCodeSubmit(event)} className="mt-8">
               <label htmlFor="room-code" className="sr-only">Código de clase</label>
               <input
                 id="room-code"
@@ -67,31 +75,40 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
                 className="h-[62px] w-full rounded-2xl border border-ide-border bg-ide-bg px-5 text-center font-mono text-xl font-semibold uppercase tracking-[0.24em] text-ide-text outline-none transition placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ide-muted focus:border-ide-accent focus:ring-4 focus:ring-ide-accent/20"
                 placeholder="Introduce el código"
                 value={room}
-                onChange={(event) => setRoom(event.target.value.toUpperCase())}
+                aria-invalid={codeError !== null}
+                aria-describedby={codeError ? 'room-code-error' : undefined}
+                onChange={(event) => {
+                  setRoom(event.target.value.toUpperCase())
+                  setCodeError(null)
+                }}
               />
+              {codeError && (
+                <p id="room-code-error" role="alert" className="mt-3 text-center text-sm text-ide-error">
+                  {codeError}
+                </p>
+              )}
               <button
                 type="submit"
-                disabled={!room.trim()}
+                disabled={!room.trim() || checkingCode}
                 className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-ide-accent px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-ide-hover disabled:text-ide-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
               >
-                Continuar
+                {checkingCode ? 'Comprobando…' : 'Continuar'}
               </button>
             </form>
           </>
         ) : (
           <>
-            <div className="mb-3 flex justify-end">
+            <div className="mb-6 flex items-center justify-between">
               <button
                 type="button"
-                aria-label="Volver al código de clase"
-                title="Volver al código de clase"
                 onClick={() => setStep('code')}
-                className="grid size-8 place-items-center rounded-full text-ide-muted transition hover:bg-ide-hover hover:text-ide-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ide-accent"
+                className="rounded-sm text-sm font-medium text-ide-muted transition hover:text-ide-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
               >
-                <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="m18 6-12 12M6 6l12 12" />
-                </svg>
+                ← Volver
               </button>
+              <span className="text-sm text-ide-muted">
+                Clase <span className="font-mono font-semibold tracking-wider text-ide-text">{room}</span>
+              </span>
             </div>
             <h1 id="join-room-title" className="sr-only">Tu perfil</h1>
             <form onSubmit={handleProfileSubmit}>
