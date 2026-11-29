@@ -5,6 +5,13 @@ Añadid una entrada por tarea relevante, con capturas si es posible.
 
 | Hora | Persona | Agente | Tarea | Resultado / notas |
 |------|---------|--------|-------|-------------------|
+| 2026-11-29 01:58 | — | Junie | Personalización de fotos de perfil del alumno y profesor | Añadido selector de color y expresión con los nuevos recursos; avatares en capas en perfiles y chat, persistencia docente por cuenta Auth0 y validación del contrato compatible con perfiles antiguos |
+| 2026-11-29 01:52 | — | Junie | Quitar el círculo de los emojis del chat | Eliminado el marco circular y añadido un contorno blanco sutil siguiendo la silueta de las imágenes para que contrasten con el fondo |
+| 2026-11-29 01:49 | — | Junie | Rediseño de la pantalla de espera del alumno | Renovada la tarjeta de espera con el tema oscuro y violeta e integrada la ilustración `KodeeStudent.png`; conservados el estado de ejercicio completado y la opción de volver al código |
+| 2026-11-29 01:45 | — | Junie | Restaurar emojis de Kodee en el chat | Recuperados el selector visual y la representación de emojis mediante marcadores en mensajes, usando las poses disponibles y manteniendo el contrato de Socket.IO |
+| 2026-11-29 01:35 | — | Junie | Fotos de perfil junto a los nombres | Propagado el avatar elegido a chat, panel docente y clasificaciones; guardado en `room_students` y añadido un retrato de reserva para perfiles antiguos sin foto |
+| 2026-11-29 01:29 | — | Junie | Unificació visual del hub docent, creació i classificacions | Aplicada la paleta fosca i violeta a la gestió de tests, el dashboard, la sessió i els rànquings; retirats selector i renderitzat d'emoticones del xat sense canviar el contracte de missatges |
+| 2026-11-29 01:22 | — | Junie | Diagnòstic de l'error d'importació d'ElevenLabs | `uv run` ha sincronitzat una dependència a l'entorn virtual; l'import del mòdul afectat i `app.main` passen amb `elevenlabs 2.80.0`. Sense canvis al codi ni a les dependències declarades |
 | 2026-11-29 00:05 | — | Junie | Neteja de poses de Kodee eliminades | Retirades del selector les etiquetes sense imatge disponible i exclosa del canvi la imatge eliminada; el selector només incorpora els assets presents |
 | 2026-11-28 23:53 | — | Junie | Correcció de l'asset del cap de Kodee | Identificat que `assets/images/Head` és WebP sense extensió; afegida l'extensió `.webp` i actualitzat l'import de la capçalera |
 | 2026-11-28 23:52 | — | Junie | Reducció de l’alçada dels controls del xat | Reduïda de 56 px a 48 px, mantenint la mateixa alçada al camp de missatge i als botons |

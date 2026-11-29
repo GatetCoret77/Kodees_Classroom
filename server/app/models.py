@@ -1,14 +1,25 @@
 # Debe mantenerse en sincronía con client/src/types.ts
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 StudentStatus = Literal["idle", "working", "stuck", "solved"]
+StudentAvatar = Annotated[
+    str,
+    StringConstraints(
+        pattern=(
+            r"^(?:aina|alba|biel|jordi|laia|nuria|pau|"
+            r"kodee_(?:pink|blue|green|yellow|purple)_"
+            r"(?:playful|bright|calm|curious|happy))$"
+        )
+    ),
+]
 
 
 class StudentState(BaseModel):
     id: str
     name: str
+    avatar: StudentAvatar | None = None
     levelId: str | None = None
     status: StudentStatus = "idle"
     attempts: int = 0
@@ -18,6 +29,12 @@ class StudentState(BaseModel):
 class HintRevealPayload(BaseModel):
     levelId: str
     hintsUsed: int
+
+
+class StudentJoinPayload(BaseModel):
+    room: str = Field(min_length=1, max_length=20)
+    name: str = Field(min_length=1, max_length=100)
+    avatar: StudentAvatar | None = None
 
 
 class FaqItem(BaseModel):
@@ -40,6 +57,7 @@ class RoomChatJoinPayload(BaseModel):
     room: str = Field(min_length=1, max_length=20)
     name: str = Field(min_length=1, max_length=100)
     role: Literal["student", "teacher"]
+    avatar: StudentAvatar | None = None
 
 
 class RoomChatSendPayload(BaseModel):
@@ -51,6 +69,7 @@ class RoomChatMessage(BaseModel):
     senderId: str
     sender: str
     role: Literal["student", "teacher"]
+    avatar: StudentAvatar | None = None
     content: str
     sentAt: str
 
@@ -176,6 +195,7 @@ class AttemptResult(BaseModel):
 
 class LeaderboardRow(BaseModel):
     student: str
+    avatar: StudentAvatar | None = None
     solved: int
     hintsUsed: int
     attempts: int

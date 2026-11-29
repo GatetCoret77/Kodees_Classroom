@@ -1,4 +1,4 @@
-import kodeeHead from '../../../../../assets/images/Head.webp'
+import kodeeHead from '../../../../../assets/images/KodeeStudent.png'
 
 interface HomeHeaderProps {
   onCreateRoom: () => void

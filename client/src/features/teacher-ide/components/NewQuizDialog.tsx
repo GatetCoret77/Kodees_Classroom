@@ -34,14 +34,15 @@ export default function NewQuizDialog({ open, creating, onClose, onCreate }: New
       onClose={onClose}
       // Clic fora de la finestra (al fons): tancar
       onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#18151f] p-0 text-[#f7f5fa] shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      className="m-auto w-full max-w-md rounded-3xl border border-ide-border bg-ide-panel p-0 text-ide-text shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
-      <form onSubmit={submit} className="p-6">
-        <h2 id="new-quiz-dialog-title" className="text-xl font-semibold text-white">
+      <form onSubmit={submit} className="p-7">
+        <p className="font-mono text-xs font-semibold tracking-[0.18em] text-ide-accent">NUEVO TEST</p>
+        <h2 id="new-quiz-dialog-title" className="mt-2 text-2xl font-semibold text-ide-text">
           Nuevo test
         </h2>
-        <p className="mt-1 text-sm text-[#a5a0ad]">Ponle un nombre. Después le añadirás los problemas.</p>
-        <label htmlFor="new-quiz-title" className="mt-5 block text-sm font-medium text-[#a5a0ad]">
+        <p className="mt-2 text-sm leading-6 text-ide-muted">Ponle un nombre. Después le añadirás los problemas.</p>
+        <label htmlFor="new-quiz-title" className="mt-6 block text-sm font-medium text-ide-text">
           Nombre del test
         </label>
         <input
@@ -51,20 +52,20 @@ export default function NewQuizDialog({ open, creating, onClose, onCreate }: New
           onChange={(event) => setTitle(event.target.value)}
           maxLength={120}
           placeholder="P. ej. Bucles 1.º ESO"
-          className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#100e14] px-4 py-2.5 text-sm text-white outline-none placeholder:text-[#625d69] focus:border-[#9b7af0]"
+          className="mt-2 h-12 w-full rounded-xl border border-ide-border bg-ide-bg px-4 text-sm text-ide-text outline-none placeholder:text-ide-muted focus:border-ide-accent focus:ring-4 focus:ring-ide-accent/15"
         />
         <div className="mt-6 flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/5"
+            className="rounded-xl border border-ide-border px-4 py-2.5 text-sm font-semibold text-ide-text transition hover:bg-ide-hover"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!title.trim() || creating}
-            className="rounded-lg bg-[#7952df] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8967e7] disabled:opacity-40"
+            className="rounded-xl bg-ide-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {creating ? 'Creando…' : 'Crear el test'}
           </button>
