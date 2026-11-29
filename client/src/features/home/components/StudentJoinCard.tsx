@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { checkRoomExists } from '../checkRoomExists'
 import kodeeImage from '../../../../../assets/images/KodeeClassroom.png'
@@ -102,9 +103,10 @@ export default function StudentJoinCard({ onJoin }: StudentJoinCardProps) {
               <button
                 type="button"
                 onClick={() => setStep('code')}
-                className="rounded-sm text-sm font-medium text-ide-muted transition hover:text-ide-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
+                className="flex items-center gap-1 rounded-sm text-sm font-medium text-ide-muted transition hover:text-ide-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ide-accent"
               >
-                ← Volver
+                <ArrowLeft aria-hidden="true" className="size-4" />
+                Volver
               </button>
               <span className="text-sm text-ide-muted">
                 Clase <span className="font-mono font-semibold tracking-wider text-ide-text">{room}</span>

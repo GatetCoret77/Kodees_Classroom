@@ -6,7 +6,7 @@
   },
   {
     "question": "¿Cómo sé si ya he resuelto el ejercicio?",
-    "answer": "Pulsa el botón verde ✓ Comprobar, arriba a la derecha del editor. Ejecuta el programa y te dice si ya está corregido del todo o todavía no. Ejecutarlo en la terminal no cuenta: solo cuentan las comprobaciones.",
+    "answer": "Pulsa el botón Comprobar, arriba a la derecha del editor. Ejecuta el programa y te dice si ya está corregido del todo o todavía no. Ejecutarlo en la terminal no cuenta: solo cuentan las comprobaciones.",
     "code": null
   },
   {

@@ -1,3 +1,4 @@
+import { LoaderCircle, Mic, Square } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 interface VoiceDictationButtonProps {
@@ -84,10 +85,11 @@ export function VoiceDictationButton({ onTranscript, disabled }: VoiceDictationB
     }
 
     const textoBoton = {
-        idle: '🎙️ Hablar',
-        recording: '⏹️ Parar',
-        transcribing: '⏳ Transcribiendo...',
+        idle: 'Hablar',
+        recording: 'Parar',
+        transcribing: 'Transcribiendo...',
     }[estado]
+    const IconoBoton = { idle: Mic, recording: Square, transcribing: LoaderCircle }[estado]
 
     return (
         <div className="flex flex-col items-end">
@@ -95,7 +97,7 @@ export function VoiceDictationButton({ onTranscript, disabled }: VoiceDictationB
                 type="button"
                 onClick={estado === 'recording' ? pararGrabacion : empezarGrabacion}
                 disabled={disabled || estado === 'transcribing'}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium text-white transition disabled:opacity-40 ${
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-white transition disabled:opacity-40 ${
                     estado === 'recording'
                         ? 'animate-pulse bg-red-600 hover:bg-red-700'
                         : estado === 'transcribing'
@@ -103,6 +105,11 @@ export function VoiceDictationButton({ onTranscript, disabled }: VoiceDictationB
                             : 'border border-ide-border bg-ide-bg hover:border-ide-accent hover:bg-ide-hover'
                 }`}
             >
+                <IconoBoton
+                    aria-hidden="true"
+                    className={`size-4 ${estado === 'transcribing' ? 'animate-spin' : ''}`}
+                    fill={estado === 'recording' ? 'currentColor' : 'none'}
+                />
                 {textoBoton}
             </button>
             {error && <span className="mt-1 text-xs text-red-400">{error}</span>}

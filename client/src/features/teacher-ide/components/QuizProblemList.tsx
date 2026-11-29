@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowLeft, ArrowUp, Check, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { QuizEditor } from '../useQuizEditor'
 import { openPlayWindow } from '../openPlayWindow'
@@ -36,8 +37,9 @@ export default function QuizProblemList({ editor, minimized, onToggleMinimized }
     <aside className="flex h-full min-w-0 flex-col border-r border-ide-border bg-ide-panel">
       <header className="shrink-0 border-b border-ide-border p-3">
         <div className="mb-2 flex items-center justify-between">
-          <Link to="/teacher/hub" className="text-xs text-ide-muted hover:text-ide-text">
-            ← Mis tests
+          <Link to="/teacher/hub" className="flex items-center gap-1 text-xs text-ide-muted hover:text-ide-text">
+            <ArrowLeft aria-hidden="true" className="size-3.5" />
+            Mis tests
           </Link>
           <button type="button" onClick={onToggleMinimized} aria-label="Minimizar la lista" title="Minimizar" className={ICON_BUTTON}>
             —
@@ -69,16 +71,17 @@ export default function QuizProblemList({ editor, minimized, onToggleMinimized }
                     <span className="mr-1.5 font-mono text-ide-muted">{index + 1}.</span>
                     {problem.title}
                   </span>
-                  <span className={`text-[11px] ${problem.autoChecked ? 'text-ide-success' : 'text-ide-muted'}`}>
-                    {problem.autoChecked ? `✓ ${problem.testNames.length} pruebas` : 'Sin corrección automática'}
+                  <span className={`flex items-center gap-1 text-[11px] ${problem.autoChecked ? 'text-ide-success' : 'text-ide-muted'}`}>
+                    {problem.autoChecked && <Check aria-hidden="true" className="size-3" strokeWidth={2.5} />}
+                    {problem.autoChecked ? `${problem.testNames.length} pruebas` : 'Sin corrección automática'}
                   </span>
                 </button>
                 <div className="flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
                   <button type="button" onClick={() => void editor.move(problem.id, -1)} disabled={index === 0} aria-label={`Subir «${problem.title}»`} className={ICON_BUTTON}>
-                    ↑
+                    <ArrowUp aria-hidden="true" className="size-3.5" />
                   </button>
                   <button type="button" onClick={() => void editor.move(problem.id, 1)} disabled={index === quiz.problems.length - 1} aria-label={`Bajar «${problem.title}»`} className={ICON_BUTTON}>
-                    ↓
+                    <ArrowDown aria-hidden="true" className="size-3.5" />
                   </button>
                   <button
                     type="button"
@@ -86,7 +89,7 @@ export default function QuizProblemList({ editor, minimized, onToggleMinimized }
                     aria-label={`Borrar «${problem.title}»`}
                     className={`${ICON_BUTTON} hover:text-ide-error`}
                   >
-                    ✕
+                    <X aria-hidden="true" className="size-3.5" />
                   </button>
                 </div>
               </div>

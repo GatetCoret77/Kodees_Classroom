@@ -1,3 +1,5 @@
+import { Lock } from 'lucide-react'
+
 interface NoTeacherAccessProps {
   email: string | undefined
   onRetry: () => void
@@ -12,9 +14,9 @@ export default function NoTeacherAccess({ email, onRetry, onLogout }: NoTeacherA
         aria-labelledby="no-teacher-title"
         className="w-full max-w-md rounded-3xl border border-ide-border/80 bg-ide-panel p-8 text-center shadow-[0_12px_30px_rgba(0,0,0,0.22)]"
       >
-        <p className="mb-3 text-5xl" aria-hidden="true">
-          🔒
-        </p>
+        <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-ide-hover text-ide-muted">
+          <Lock aria-hidden="true" className="size-7" />
+        </div>
         <h1 id="no-teacher-title" className="text-2xl font-semibold tracking-tight">
           Esta cuenta no es de profesor
         </h1>

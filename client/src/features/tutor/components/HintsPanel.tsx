@@ -6,7 +6,7 @@ const PET_GREETING = '¡Hola! Estoy aquí para ayudarte. Si te atascas, pídeme 
 // També mentre el professor encara no ha enviat cap exercici
 const PET_LOADING = 'Cuando el profesor envíe el ejercicio, te ayudaré con pistas.'
 const TEACHER_HINT_LABEL = 'Pista del profesor'
-const PET_SOLVED = '¡Lo has conseguido! 🎉 Ahora estate atento/a: el profesor enviará el siguiente ejercicio.'
+const PET_SOLVED = '¡Lo has conseguido! Ahora estate atento/a: el profesor enviará el siguiente ejercicio.'
 
 interface HintsPanelProps {
   exerciseId: string | null
