@@ -231,3 +231,27 @@ class QuizSendPayload(BaseModel):
     room: str = Field(min_length=1, max_length=20)
     quizId: str
     problemId: str
+
+
+# --- Radar de errores (solo lo ve el profesor) ---
+
+
+class RadarGroup(BaseModel):
+    id: str
+    label: str
+    # Alumnos que siguen atascados en este error (su último intento fallido es de este grupo)
+    students: list[str]
+
+
+class RadarState(BaseModel):
+    exerciseId: str | None
+    groups: list[RadarGroup]
+
+
+class RadarRoomPayload(BaseModel):
+    room: str = Field(min_length=1, max_length=20)
+
+
+class RadarHintPayload(BaseModel):
+    room: str = Field(min_length=1, max_length=20)
+    groupId: str

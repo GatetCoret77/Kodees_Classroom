@@ -5,6 +5,7 @@ import socketio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .ai import EMBEDDINGS_PROVIDER
 from .config import settings
 from .db import close_database, open_database
 from .realtime import sio
@@ -43,3 +44,4 @@ if has_built_client(settings.static_dir):
 # App ASGI final: Socket.IO en /socket.io, el resto lo sirve FastAPI.
 asgi = socketio.ASGIApp(sio, other_asgi_app=app)
 print(f"Kodee Classroom server — AI {'ON' if settings.ai_enabled else 'OFF (falta OPENAI_API_KEY)'}")
+print(f"Radar de errores — embeddings: {EMBEDDINGS_PROVIDER}")

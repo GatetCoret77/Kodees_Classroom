@@ -5,6 +5,8 @@ AGENTS_DIR = Path(__file__).resolve().parents[1] / "data" / "agents"
 
 PROBLEM_MAKER = "problem-maker"
 HINT_MAKER = "hint-maker"
+MISCONCEPTION_DETECTOR = "misconception-detector"
+GROUP_HINT = "group-hint"
 
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
