@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import trashIcon from '../../../../../assets/icons/trash.svg'
 import type { QuizSummary } from '../../../types'
 import { openPlayWindow } from '../openPlayWindow'
 
@@ -26,9 +27,14 @@ export default function QuizCard({ quiz, onDelete }: QuizCardProps) {
           onClick={onDelete}
           aria-label={`Borrar «${quiz.title}»`}
           title="Borrar el test"
-          className="grid size-9 shrink-0 place-items-center rounded-xl text-sm font-semibold text-ide-muted transition hover:bg-ide-hover hover:text-ide-error focus-visible:outline-2 focus-visible:outline-ide-accent"
+          className="grid size-9 shrink-0 place-items-center rounded-xl text-ide-muted transition hover:bg-ide-hover hover:text-ide-error focus-visible:outline-2 focus-visible:outline-ide-accent"
         >
-          Borrar
+          {/* Máscara: el icono toma el color del texto, así se pone rojo al pasar el ratón */}
+          <span
+            aria-hidden="true"
+            className="size-[18px] bg-current"
+            style={{ mask: `url(${trashIcon}) center / contain no-repeat` }}
+          />
         </button>
       </div>
       <div className="mt-auto flex gap-2">
